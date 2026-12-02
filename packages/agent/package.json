@@ -1,0 +1,21 @@
+{
+  "name": "@pinbound/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./health": "./src/health.ts"
+  },
+  "scripts": {
+    "eval": "echo 'LangSmith eval suite will be implemented in M2'",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pinbound/db": "workspace:*",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "^5"
+  }
+}

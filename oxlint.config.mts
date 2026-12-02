@@ -27,7 +27,9 @@ export default defineConfig({
   ignorePatterns: [
     ...core.ignorePatterns,
     ".agents/**/*",
-    "src/components/ui/**/*",
+    "apps/web/src/components/ui/**/*",
+    "**/.next/**/*",
+    "**/dist/**/*",
   ],
   jsPlugins: [
     ...jsPlugins.jsPlugins,

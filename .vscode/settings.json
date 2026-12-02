@@ -22,5 +22,6 @@
     "cn",
     "twJoin",
     "tv"
-  ]
+  ],
+  "json.schemaDownload.enable": true
 }
