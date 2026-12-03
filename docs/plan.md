@@ -89,9 +89,9 @@ Built with **Next.js 16 Feature-Sliced RSC + Cache Components** (`src/features/<
 - [x] **M1 — Monorepo & Database Foundation**
   - Bun Workspaces (`apps/web`, `apps/voice`, `packages/agent`, `packages/db`), Ultracite Oxlint/Oxfmt, Next.js 16 migrated to `apps/web` with Pinbound placeholder homepage & `--fairway` token.
   - Drizzle schema pushed to Neon Postgres (`us-east-1`) and seeded with **Pinecrest Golf Club** (10 FAQs, 2 analyzed sample calls, 1 open callback ticket).
-- [ ] **M2 — LangGraph Core & LangSmith Eval Suite (`packages/agent`)**
-  - Live Call `StateGraph` (`PostgresSaver`), deterministic `policyGuard`, 3 tools, async Post-Call Analysis Graph, and `bun run eval` LangSmith dataset + evaluators.
-  - _Required env:_ `DATABASE_URL`, `DATABASE_URL_POOLED`, `ANTHROPIC_API_KEY`, `LANGSMITH_API_KEY`, `LANGSMITH_TRACING`, `LANGSMITH_PROJECT`.
+- [x] **M2 — LangGraph Core & LangSmith Eval Suite (`packages/agent`)**
+  - Live Call `StateGraph` (`hydrateContext → voiceResponder → policyGuard → executeTool`, Neon `PostgresSaver`), 3 tools, async Post-Call Analysis Graph (`analyzeTranscript → persistAndScore`), and 26-scenario LangSmith eval suite (`bun run eval`).
+  - Verified against `anthropic:claude-haiku-5-5` (`thinking: disabled`): **100% `voice_formatting`**, **100% `tool_trajectory`**, **100% `fact_constraints`**, **87.6% `groundedness_and_helpfulness`**; `PostgresSaver` tables provisioned on Neon.
 - [ ] **M3 — LiveKit Voice Worker (`apps/voice`)**
   - Custom `LangGraphLLM` streaming adapter (node-filtered for TTS), LiveKit Inference (`deepgram` + `cartesia/sonic-3`), Data Channel demo bridge, latency collector, post-call hook, and portable `Dockerfile`.
   - _Required env:_ `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`.

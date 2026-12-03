@@ -4,18 +4,37 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./health": "./src/health.ts"
+    "./health": "./src/health.ts",
+    "./model": "./src/model.ts",
+    "./state": "./src/state.ts",
+    "./guardrails": "./src/guardrails.ts",
+    "./prompts": "./src/prompts.ts",
+    "./tools": "./src/tools.ts",
+    "./course-loader": "./src/course-loader.ts",
+    "./checkpointer": "./src/checkpointer.ts",
+    "./live-call-graph": "./src/live-call-graph.ts",
+    "./post-call-graph": "./src/post-call-graph.ts"
   },
   "scripts": {
-    "eval": "echo 'LangSmith eval suite will be implemented in M2'",
+    "checkpointer:setup": "bun --env-file=../../.env run src/setup-checkpointer.ts",
+    "eval": "bun --env-file=../../.env run src/evals/run-evals.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@langchain/anthropic": "^1.6.7",
+    "@langchain/core": "^1.5.2",
+    "@langchain/langgraph": "^1.7.7",
+    "@langchain/langgraph-checkpoint-postgres": "^1.2.0",
     "@pinbound/db": "workspace:*",
-    "zod": "^4.1.12"
+    "drizzle-orm": "^0.45.4",
+    "langchain": "^1.6.10",
+    "langsmith": "^0.14.4",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24",
+    "@types/pg": "^8.23.1",
     "typescript": "^5"
   }
 }
