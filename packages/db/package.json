@@ -6,6 +6,9 @@
   "exports": {
     "./client": "./src/client.ts",
     "./demo-course-data": "./src/demo-course-data.ts",
+    "./queries/callback-tickets": "./src/queries/callback-tickets.ts",
+    "./queries/calls": "./src/queries/calls.ts",
+    "./queries/courses": "./src/queries/courses.ts",
     "./schema": "./src/schema.ts"
   },
   "scripts": {

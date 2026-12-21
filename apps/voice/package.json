@@ -15,7 +15,6 @@
     "@pinbound/agent": "workspace:*",
     "@pinbound/db": "workspace:*",
     "@pinbound/shared": "workspace:*",
-    "drizzle-orm": "catalog:",
     "livekit-server-sdk": "^2.21.0",
     "zod": "catalog:"
   },

@@ -5,7 +5,6 @@
   "type": "module",
   "exports": {
     "./checkpointer": "./src/infra/checkpointer.ts",
-    "./course-loader": "./src/domain/course-loader.ts",
     "./hours-and-phone": "./src/domain/hours-and-phone.ts",
     "./live-call-graph": "./src/graphs/live-call.ts",
     "./model": "./src/infra/model.ts",
@@ -28,7 +27,6 @@
     "@langchain/langgraph-checkpoint-postgres": "^1.2.0",
     "@pinbound/db": "workspace:*",
     "@pinbound/shared": "workspace:*",
-    "drizzle-orm": "catalog:",
     "langchain": "^1.6.13",
     "langsmith": "^0.16.2",
     "pg": "^8.23.1",

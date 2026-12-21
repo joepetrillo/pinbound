@@ -2,19 +2,17 @@ import { env } from "node:process";
 
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
-import { getDb } from "@pinbound/db/client";
-import { calls } from "@pinbound/db/schema";
+import { saveCallAnalysis } from "@pinbound/db/queries/calls";
+import { loadCourseContextById } from "@pinbound/db/queries/courses";
 import { CALL_INTENTS, CALL_SENTIMENTS } from "@pinbound/shared/types";
 import type {
   CourseContext,
   KnowledgeGap,
   TranscriptTurn,
 } from "@pinbound/shared/types";
-import { eq } from "drizzle-orm";
 import { Client } from "langsmith";
 import { z } from "zod";
 
-import { loadCourseContextById } from "../domain/course-loader.ts";
 import { POST_CALL_ANALYSIS_SYSTEM_PROMPT } from "../domain/prompts.ts";
 import { createChatModel } from "../infra/model.ts";
 
@@ -131,17 +129,12 @@ const persistAndScore = async (state: PostCallState) => {
   let persisted = false;
 
   if (state.persistToDb && state.callId !== null && state.callId.length > 0) {
-    const db = getDb();
-    await db
-      .update(calls)
-      .set({
-        knowledgeGaps: normalizedGaps,
-        primaryIntent: analysis.primaryIntent,
-        sentiment: analysis.sentiment,
-        status: "analyzed",
-        summary: analysis.summary,
-      })
-      .where(eq(calls.id, state.callId));
+    await saveCallAnalysis(state.callId, {
+      knowledgeGaps: normalizedGaps,
+      primaryIntent: analysis.primaryIntent,
+      sentiment: analysis.sentiment,
+      summary: analysis.summary,
+    });
     persisted = true;
   }
 

@@ -1,8 +1,9 @@
 import { ToolMessage } from "@langchain/core/messages";
-import { getDb } from "@pinbound/db/client";
-import { callbackTickets } from "@pinbound/db/schema";
+import {
+  addToCallbackTicket,
+  createCallbackTicket,
+} from "@pinbound/db/queries/callback-tickets";
 import type { CallActions, SmsPreview } from "@pinbound/shared/types";
-import { eq } from "drizzle-orm";
 
 import type { GuardDecision, LiveCallState } from "../graphs/state.ts";
 import { sendTwilioSms } from "./twilio-sms.ts";
@@ -136,56 +137,30 @@ const executeCallbackDecision = async (
   let updatedExisting = false;
 
   if (persistCallbacks && state.courseId.length > 0) {
-    const db = getDb();
-
     if (
       existingTicketId !== undefined &&
       existingTicketId.length > 0 &&
       existingTicketId !== "eval-callback-ticket"
     ) {
-      const existingRows = await db
-        .select({ notes: callbackTickets.notes })
-        .from(callbackTickets)
-        .where(eq(callbackTickets.id, existingTicketId))
-        .limit(1);
-
-      const previousNotes = existingRows.at(0)?.notes ?? "";
-
-      const mergedNotes =
-        previousNotes.length > 0 && !notes.includes(previousNotes)
-          ? `${previousNotes}\nFollow-up: ${notes}`
-          : notes;
-
-      await db
-        .update(callbackTickets)
-        .set({
-          callerName,
-          callerPhone,
-          category,
-          notes: mergedNotes,
-        })
-        .where(eq(callbackTickets.id, existingTicketId));
+      await addToCallbackTicket(existingTicketId, {
+        callerName,
+        callerPhone,
+        category,
+        notes,
+      });
       ticketId = existingTicketId;
       updatedExisting = true;
     } else {
-      const inserted = await db
-        .insert(callbackTickets)
-        .values({
-          callerName,
-          callerPhone,
-          category,
-          notes,
-          callId: state.callId,
-          courseId: state.courseId,
-          status: "open",
-        })
-        .returning({ id: callbackTickets.id });
+      const createdId = await createCallbackTicket({
+        callerName,
+        callerPhone,
+        category,
+        notes,
+        callId: state.callId,
+        courseId: state.courseId,
+      });
 
-      const created = inserted.at(0);
-
-      if (created !== undefined) {
-        ticketId = created.id;
-      }
+      ticketId = createdId ?? ticketId;
     }
   }
 
