@@ -4,37 +4,37 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./health": "./src/health.ts",
-    "./model": "./src/model.ts",
-    "./state": "./src/state.ts",
-    "./guardrails": "./src/guardrails.ts",
-    "./prompts": "./src/prompts.ts",
-    "./tools": "./src/tools.ts",
-    "./course-loader": "./src/course-loader.ts",
-    "./checkpointer": "./src/checkpointer.ts",
-    "./live-call-graph": "./src/live-call-graph.ts",
-    "./post-call-graph": "./src/post-call-graph.ts"
+    "./checkpointer": "./src/infra/checkpointer.ts",
+    "./course-loader": "./src/domain/course-loader.ts",
+    "./hours-and-phone": "./src/domain/hours-and-phone.ts",
+    "./live-call-graph": "./src/graphs/live-call.ts",
+    "./model": "./src/infra/model.ts",
+    "./policy-guard": "./src/domain/policy-guard.ts",
+    "./post-call-graph": "./src/graphs/post-call.ts",
+    "./prompts": "./src/domain/prompts.ts",
+    "./state": "./src/graphs/state.ts",
+    "./tools": "./src/tools/definitions.ts"
   },
   "scripts": {
-    "checkpointer:setup": "bun --env-file=../../.env run src/setup-checkpointer.ts",
+    "checkpointer:setup": "bun --env-file=../../.env run src/infra/setup-checkpointer.ts",
     "eval": "bun --env-file=../../.env run src/evals/run-evals.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@langchain/anthropic": "^1.6.7",
-    "@langchain/core": "^1.5.2",
-    "@langchain/langgraph": "^1.7.7",
+    "@langchain/anthropic": "^1.6.10",
+    "@langchain/core": "catalog:",
+    "@langchain/langgraph": "^1.8.1",
     "@langchain/langgraph-checkpoint-postgres": "^1.2.0",
     "@pinbound/db": "workspace:*",
-    "drizzle-orm": "^0.45.4",
-    "langchain": "^1.6.10",
-    "langsmith": "^0.14.4",
+    "drizzle-orm": "catalog:",
+    "langchain": "^1.6.13",
+    "langsmith": "^0.16.2",
     "pg": "^8.23.1",
-    "zod": "^4.6.7"
+    "zod": "catalog:"
   },
   "devDependencies": {
-    "@types/node": "^24",
+    "@types/node": "catalog:",
     "@types/pg": "^8.23.1",
-    "typescript": "^5"
+    "typescript": "catalog:"
   }
 }

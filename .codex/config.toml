@@ -1,3 +1,6 @@
 [mcp_servers.next-devtools]
 command = "bunx"
 args = ["-y", "next-devtools-mcp@latest"]
+
+[mcp_servers.livekit-docs]
+url = "https://docs.livekit.io/mcp"

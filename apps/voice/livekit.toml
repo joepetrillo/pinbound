@@ -1,0 +1,6 @@
+[project]
+subdomain = "pinbound-yy8qkmnh"
+
+[agent]
+name = "pinbound-receptionist"
+dockerfile = "apps/voice/Dockerfile"

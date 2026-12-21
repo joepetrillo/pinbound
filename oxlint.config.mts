@@ -9,7 +9,7 @@ import nextJsPlugins from "ultracite/oxlint/next/js-plugins";
 import react from "ultracite/oxlint/react";
 import shadcn from "ultracite/oxlint/shadcn";
 
-const jsPlugins = selectJsPlugins(["react-doctor", "github", "sonarjs"]);
+const jsPlugins = selectJsPlugins(["github", "sonarjs", "react-doctor"]);
 
 export default defineConfig({
   env: core.env,
@@ -36,6 +36,6 @@ export default defineConfig({
     ...shadcn.jsPlugins,
     ...landmines.jsPlugins,
   ],
-  options: { typeAware: true },
   settings: jsPluginSettings,
+  options: { typeAware: true },
 });

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./client": "./src/client.ts",
+    "./demo-course-data": "./src/demo-course-data.ts",
     "./schema": "./src/schema.ts",
     "./types": "./src/types.ts"
   },
@@ -17,12 +18,12 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
-    "drizzle-orm": "^0.45.1",
-    "zod": "^4.6.7"
+    "drizzle-orm": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
-    "@types/node": "^24",
+    "@types/node": "catalog:",
     "drizzle-kit": "^0.31.8",
-    "typescript": "^5"
+    "typescript": "catalog:"
   }
 }

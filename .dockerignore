@@ -1,0 +1,26 @@
+# Local installations and build output
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+**/build
+**/out
+**/coverage
+**/*.tsbuildinfo
+**/*.log
+**/.DS_Store
+
+# Local credentials and developer settings
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/.npmrc
+**/.git
+**/.agents
+**/.codex
+**/.claude
+**/.cursor
+**/.vscode
+**/.mcp.json
+**/.vercel

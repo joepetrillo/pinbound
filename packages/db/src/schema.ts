@@ -23,7 +23,7 @@ import type {
   KnowledgeGap,
   LatencyMetrics,
   TranscriptTurn,
-} from "./types";
+} from "./types.ts";
 
 export const courses = pgTable(
   "courses",

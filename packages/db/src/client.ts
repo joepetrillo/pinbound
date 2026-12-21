@@ -4,7 +4,7 @@ import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
 
-import * as schema from "./schema";
+import * as schema from "./schema.ts";
 
 export type Database = NeonHttpDatabase<typeof schema>;
 

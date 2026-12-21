@@ -1,53 +1,91 @@
 # Pinbound
 
-A multi-tenant, 24/7 AI voice receptionist platform built for golf pro shops. Pinbound answers common golfer questions, shares live daily course conditions (_Frost Delay_, _Cart Path Only_, _Aerification_, tournaments), texts online booking links, transfers calls during open pro shop hours, and captures structured callback tickets — without requiring tee-sheet PMS integrations.
+Pinbound answers golf pro shop calls using a speech-to-text → language model → text-to-speech pipeline. The voice worker can answer questions from a course profile, offer a booking link, record a callback and request a staff transfer. It has no live tee sheet and cannot reserve a tee time.
 
-## How It Works
+**Current status** — The worker runs locally against LiveKit Cloud. The Next.js app is a landing page. Staff authentication, the dashboard, public browser calls, live telephone validation and production deployment are [planned milestones](docs/plan.md).
 
-Instead of relying on fragile prompt-response wrappers or serverless functions that time out, Pinbound uses a persistent, stateful architecture designed for low-latency audio and strict operational reliability.
+## Run locally
 
-### 1. Telephony & Audio Pipeline
+Use Bun 1.4.5 for installation and workspace scripts, Node.js 24 for the voice worker, and the [LiveKit CLI](https://docs.livekit.io/reference/developer-tools/livekit-cli/) for voice development. Run these commands from the repository root.
 
-Calls enter either via **Twilio Elastic SIP Trunking** (standard phone calls) or directly from the browser via **WebRTC** (for the zero-login landing-page demo and staff testing). **LiveKit Cloud** routes real-time audio to a dedicated, long-running voice worker (`apps/voice`), which streams speech-to-text (**Deepgram**) and text-to-speech (**Cartesia**) through **LiveKit Inference**.
-
-### 2. Stateful Agent & Guardrails (LangGraph)
-
-Inside the voice worker, a **LangGraph** `StateGraph` backed by **Neon Postgres** (`PostgresSaver`) orchestrates every turn of the conversation (`hydrateContext → voiceResponder → policyGuard → executeTool`). To prevent hallucinations or unauthorized side effects on sensitive actions (such as live call transfers or sending SMS), deterministic business rules — open hours, caller confirmation, E.164 validation, and rate limits — are enforced in pure TypeScript by the `policyGuard` node before any tool executes. LLM generation is isolated to a single `voiceResponder` node (`claude-haiku-5-5` with thinking disabled for low TTFT) so token streaming to TTS stays fast, clean, and free of internal tool or guardrail chatter.
-
-### 3. Post-Call Intelligence & Staff Dashboard
-
-When a caller hangs up, an asynchronous post-call LangGraph workflow runs off the live audio path to analyze the transcript, generate structured call summaries, flag unanswered **Knowledge Gaps** for staff to turn into FAQs, and log feedback and trace telemetry to **LangSmith**. Everything feeds into a multi-tenant **Next.js 16** dashboard (secured with **Neon Auth** and backed by **Neon Postgres + Drizzle ORM**) where pro shop staff can toggle daily course conditions, review transcripts and latency breakdowns, and resolve callback tickets.
-
-## Monorepo Layout
-
-```text
-apps/
-  web/        # Next.js 16 landing demo + multi-tenant staff dashboard (Vercel)
-  voice/      # LiveKit Agents TypeScript voice worker (LiveKit Cloud)
-
-packages/
-  agent/      # LangGraph live & post-call graphs, tools, guardrails & LangSmith evals
-  db/         # Shared Drizzle ORM schema, Zod domain types, Neon client & seed script
+```sh
+bun install --frozen-lockfile
+cp -n .env.example .env
 ```
 
-## Getting Started
+For the landing page alone, run `bun run dev` and open [localhost:3000](http://localhost:3000). The page doesn't start the voice worker.
 
-Copy `.env.example` to `.env`, populate your Neon, Anthropic, LangSmith, and LiveKit credentials, then run:
+### Configure the worker
 
-```bash
-bun install
+Keep credentials in the untracked root `.env`. The voice, database and agent scripts explicitly load that file. The Next.js workspace has its own environment loading conventions.
+
+| Purpose | Settings |
+| --- | --- |
+| Neon | Set `DATABASE_URL` to the direct connection and `DATABASE_URL_POOLED` to the pooled connection. Runtime clients fall back to the direct URL if the pooled variable is absent. |
+| Language model | Set `ANTHROPIC_API_KEY` for the default model. Optional `PINBOUND_LLM_MODEL` selects a model with a compatible installed provider. |
+| Voice | Optionally set `CARTESIA_VOICE_ID` and `LIVEKIT_AGENT_NAME`. The default worker name is `pinbound-receptionist`. |
+| LiveKit | Sign in locally using the CLI. The SIP transfer helper separately requires `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`. |
+| LangSmith | Set `LANGSMITH_TRACING`, `LANGSMITH_API_KEY` and `LANGSMITH_PROJECT` for tracing. For local testing without LangSmith, set tracing to false and leave the key empty. Post-call feedback checks for the key separately. |
+| SMS | Keep `TWILIO_SMS_ENABLED=false` for development and evaluations. Live sends require Twilio credentials and a sender number. |
+| Web | The Neon Auth settings and `NEXT_PUBLIC_LIVEKIT_URL` are placeholders for future web work. Keep all secrets server-side. |
+
+Use a dedicated development database. For a new database, review the target before running the following commands. They apply the application schema, initialize LangGraph tables and seed Pinecrest. Re-seeding updates the demo course and replaces its FAQs.
+
+```sh
 bun run db:push
-bun run db:seed
 bun run checkpointer:setup
-bun dev
+bun run db:seed
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Check the project subdomain in [livekit.toml](apps/voice/livekit.toml). Sign in once, then start the worker.
 
-## Common Commands
+```sh
+lk cloud auth
+bun run dev:voice
+```
 
-- `bun dev` — Start the Next.js web app (`apps/web`)
-- `bun run eval` — Sync scenarios and run the 26-case LangSmith evaluation suite (`--model <provider:model>` to benchmark models)
-- `bun run check` / `bun run fix` — Run Ultracite (Oxlint + Oxfmt) checks and auto-fixes
-- `bun run typecheck` — Typecheck all workspaces
-- `bun run build` — Create a production Next.js build
+Bun runs `lk agent dev` from `apps/voice`. The CLI finds [src/main.ts](apps/voice/src/main.ts), launches Node.js, reloads changes and refreshes the [worker token](https://docs.livekit.io/reference/developer-tools/livekit-cli/auth/). Look for `registered worker` and open the Agent Console link printed for that development deployment. Registration verifies connectivity. A test call also exercises the database, model and audio providers.
+
+Try asking “Can I walk on Saturday morning?” Pinecrest allows weekend walking after 1 PM. Use fictional caller details. Demo calls and callbacks can write to Neon.
+
+## How a turn works
+
+```mermaid
+flowchart LR
+    Caller <--> Room[LiveKit room]
+    Room --> STT[Deepgram Nova 3]
+    STT --> Adapter[LangGraphLLMStream]
+    Adapter --> Graph[Live call graph]
+    Graph <--> Model[Claude]
+    Graph <--> DB[(Neon)]
+    Graph -->|Response text| Adapter
+    Adapter --> TTS[Cartesia Sonic 3]
+    TTS --> Room
+```
+
+1. [Call lifecycle](apps/voice/src/call-lifecycle.ts) resolves the course and creates a call. LiveKit speaks the stored greeting directly.
+2. [The adapter](apps/voice/src/langgraph-llm-stream.ts) passes the latest caller text to [the live graph](packages/agent/src/graphs/live-call.ts). The call ID identifies its checkpoint thread.
+3. The graph loads course information, checks local hours and builds [the prompt](packages/agent/src/domain/prompts.ts). Later turns refresh daily conditions. Tool requests go through [policy checks](packages/agent/src/domain/policy-guard.ts) and [executors](packages/agent/src/tools/executors.ts) before the model responds again.
+4. The adapter forwards responder text to LiveKit for playback. At shutdown, the worker saves the transcript and awaits [post-call analysis](packages/agent/src/graphs/post-call.ts).
+
+## Development conventions
+
+Shared versions live in the root [Bun catalog](https://bun.com/docs/pm/catalogs). Each workspace still declares the packages it uses with `catalog:`. Use explicit `.ts` extensions for relative imports in the worker and shared packages so Node and Bun can resolve them. Keep package exports such as `@pinbound/db/client` and existing Next.js imports unchanged.
+
+| Command | Purpose |
+| --- | --- |
+| `bun run check` / `bun run fix` | Check formatting and lint rules or apply automatic fixes |
+| `bun run typecheck` | Type-check all four workspaces |
+| `bun run build` / `bun run start` | Build or serve the Next.js production app |
+| `bun run db:generate` / `bun run db:studio` | Generate Drizzle migrations or inspect the configured database |
+| `bun run eval` | Run the 26 text scenarios against LangSmith and the configured model |
+
+**Before running evaluations**, use a disposable LangSmith dataset and disable live SMS. The runner deletes existing examples in the selected dataset before uploading the local suite, even when limiting the number of test cases. Model calls can incur charges.
+
+Build the voice image from the repository root so Docker can access the workspace manifests and shared source.
+
+```sh
+docker build -f apps/voice/Dockerfile -t pinbound-voice .
+```
+
+The container runs `node apps/voice/src/main.ts start`. Supply runtime credentials through the hosting environment. The image does not use your local CLI sign-in.

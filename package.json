@@ -2,13 +2,22 @@
   "name": "pinbound",
   "version": "0.1.0",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "@langchain/core": "^1.5.6",
+      "@types/node": "^24.19.5",
+      "drizzle-orm": "^0.45.4",
+      "typescript": "^5",
+      "zod": "^4.6.7"
+    }
+  },
   "scripts": {
     "dev": "bun --filter @pinbound/web dev",
-    "dev:voice": "bun --filter @pinbound/voice dev",
+    "dev:voice": "bun run --cwd apps/voice dev",
     "build": "bun --filter @pinbound/web build",
     "start": "bun --filter @pinbound/web start",
     "db:push": "bun --filter @pinbound/db db:push",
@@ -22,25 +31,17 @@
     "fix": "ultracite fix"
   },
   "devDependencies": {
-    "@interfere/landmines": "^0.1.1",
+    "@interfere/landmines": "^0.4.0",
     "@shadcn/lint": "^0.2.5",
-    "@types/node": "^24",
+    "@types/node": "catalog:",
     "eslint-plugin-github": "6.1.2",
     "eslint-plugin-sonarjs": "^4.2.3",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.94.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.98.0",
     "oxlint-plugin-react-doctor": "^0.9.23",
     "oxlint-tsgolint": "^7.0.2009",
-    "typescript": "^5",
-    "ultracite": "8.3.2"
+    "typescript": "catalog:",
+    "ultracite": "8.4.0"
   },
-  "packageManager": "bun@1.4.5",
-  "ignoreScripts": [
-    "sharp",
-    "unrs-resolver"
-  ],
-  "trustedDependencies": [
-    "sharp",
-    "unrs-resolver"
-  ]
+  "packageManager": "bun@1.4.5"
 }

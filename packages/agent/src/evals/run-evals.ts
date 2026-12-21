@@ -9,17 +9,17 @@ import type { EvaluatorT, ExperimentResultRow } from "langsmith/evaluation";
 import type { Example, KVMap } from "langsmith/schemas";
 import { z } from "zod";
 
-import { createLiveCallGraph } from "../live-call-graph";
-import { resolveModelId } from "../model";
-import { PINBOUND_EVAL_SCENARIOS, evalScenarioInputSchema } from "./dataset";
-import type { EvalTargetOutput, EvalTurn } from "./dataset";
+import { createLiveCallGraph } from "../graphs/live-call.ts";
+import { resolveModelId } from "../infra/model.ts";
+import { PINBOUND_EVAL_SCENARIOS, evalScenarioInputSchema } from "./dataset.ts";
+import type { EvalTargetOutput, EvalTurn } from "./dataset.ts";
 import {
   createGroundednessJudgeEvaluator,
   factConstraintsEvaluator,
   toolTrajectoryEvaluator,
   voiceFormattingEvaluator,
-} from "./evaluators";
-import { createPinecrestFixture } from "./pinecrest.fixture";
+} from "./evaluators.ts";
+import { createPinecrestFixture } from "./pinecrest.fixture.ts";
 
 const DEFAULT_DATASET_NAME = "pinbound-pro-shop-v1";
 

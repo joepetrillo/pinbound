@@ -3,14 +3,14 @@ import type { EvaluationResult, EvaluatorT } from "langsmith/evaluation";
 import type { Example, KVMap, Run } from "langsmith/schemas";
 import { z } from "zod";
 
-import { applyDemoOverrides } from "../guardrails";
-import { createChatModel } from "../model";
+import { applyDemoOverrides } from "../domain/hours-and-phone.ts";
+import { createChatModel } from "../infra/model.ts";
 import {
   evalScenarioExpectedSchema,
   evalScenarioInputSchema,
   evalTargetOutputSchema,
-} from "./dataset";
-import { createPinecrestFixture } from "./pinecrest.fixture";
+} from "./dataset.ts";
+import { createPinecrestFixture } from "./pinecrest.fixture.ts";
 
 const INLINE_MARKDOWN_PATTERN = /(?:\*\*|__|```)/u;
 const BLOCK_MARKDOWN_PATTERN = /^[ \t]*(?:[-*]|#{1,6}) /mu;
