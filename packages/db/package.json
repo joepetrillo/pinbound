@@ -6,8 +6,10 @@
   "exports": {
     "./client": "./src/client.ts",
     "./demo-course-data": "./src/demo-course-data.ts",
-    "./schema": "./src/schema.ts",
-    "./types": "./src/types.ts"
+    "./queries/callback-tickets": "./src/queries/callback-tickets.ts",
+    "./queries/calls": "./src/queries/calls.ts",
+    "./queries/courses": "./src/queries/courses.ts",
+    "./schema": "./src/schema.ts"
   },
   "scripts": {
     "db:push": "bun --env-file=../../.env x drizzle-kit push",
@@ -18,8 +20,8 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
-    "drizzle-orm": "catalog:",
-    "zod": "catalog:"
+    "@pinbound/shared": "workspace:*",
+    "drizzle-orm": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",

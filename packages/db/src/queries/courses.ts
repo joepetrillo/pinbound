@@ -1,8 +1,8 @@
-import { getDb } from "@pinbound/db/client";
-import { courseFaqs, courses } from "@pinbound/db/schema";
+import type { CourseContext } from "@pinbound/shared/types";
 import { asc, eq } from "drizzle-orm";
 
-import type { CourseContext } from "../graphs/state.ts";
+import { getDb } from "../client.ts";
+import { courseFaqs, courses } from "../schema.ts";
 
 export const loadCourseContextById = async (courseId: string) => {
   const db = getDb();
@@ -72,4 +72,30 @@ export const fetchFreshDailyStatus = async (courseId: string) => {
     .limit(1);
 
   return rows.at(0)?.dailyStatus ?? null;
+};
+
+export const loadCourseContextByPinboundPhone = async (
+  pinboundPhoneE164: string
+) => {
+  const rows = await getDb()
+    .select({ id: courses.id })
+    .from(courses)
+    .where(eq(courses.pinboundPhone, pinboundPhoneE164))
+    .limit(1);
+
+  const match = rows.at(0);
+
+  return match === undefined ? null : await loadCourseContextById(match.id);
+};
+
+export const loadAnyDemoCourseContext = async () => {
+  const rows = await getDb()
+    .select({ id: courses.id })
+    .from(courses)
+    .where(eq(courses.isDemo, true))
+    .limit(1);
+
+  const match = rows.at(0);
+
+  return match === undefined ? null : await loadCourseContextById(match.id);
 };

@@ -1,4 +1,4 @@
-import { DEFAULT_COURSE_HOURS } from "./types.ts";
+import { DEFAULT_COURSE_HOURS } from "@pinbound/shared/types";
 
 const PINECREST_RATES = `18-Hole Green Fees (includes GPS cart):
 - Weekday (Mon-Thu): $68 | Walking: $48

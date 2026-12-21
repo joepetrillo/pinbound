@@ -2,12 +2,12 @@ import { AIMessage, SystemMessage } from "@langchain/core/messages";
 import type { ToolMessage } from "@langchain/core/messages";
 import { END, START, StateGraph } from "@langchain/langgraph";
 import type { BaseCheckpointSaver } from "@langchain/langgraph";
-import type { CallActions } from "@pinbound/db/types";
-
 import {
   fetchFreshDailyStatus,
   loadCourseContextById,
-} from "../domain/course-loader.ts";
+} from "@pinbound/db/queries/courses";
+import type { CallActions, CourseContext } from "@pinbound/shared/types";
+
 import {
   applyDemoOverrides,
   isShopOpenNow,
@@ -21,13 +21,9 @@ import {
 } from "../infra/model.ts";
 import { LIVE_CALL_TOOLS } from "../tools/definitions.ts";
 import { executeGuardDecision } from "../tools/executors.ts";
+import { closeInterruptedToolCalls } from "./message-history.ts";
 import { LiveCallStateAnnotation } from "./state.ts";
-import type {
-  CourseContext,
-  GuardDecision,
-  LiveCallState,
-  LiveCallUpdate,
-} from "./state.ts";
+import type { GuardDecision, LiveCallState, LiveCallUpdate } from "./state.ts";
 
 export interface CreateLiveCallGraphOptions {
   model?: string;
@@ -159,7 +155,7 @@ export const createLiveCallGraph = async (
 
     const response = await modelWithTools.invoke([
       new SystemMessage(systemPrompt),
-      ...state.messages,
+      ...closeInterruptedToolCalls(state.messages),
     ]);
 
     return {

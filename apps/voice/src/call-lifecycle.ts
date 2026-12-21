@@ -1,22 +1,23 @@
 import { awaitAllCallbacks } from "@langchain/core/callbacks/promises";
 import type { RemoteParticipant } from "@livekit/rtc-node";
-import {
-  loadCourseContextById,
-  loadCourseContextBySlug,
-} from "@pinbound/agent/course-loader";
 import { normalizePhoneToE164 } from "@pinbound/agent/hours-and-phone";
 import { createPostCallGraph } from "@pinbound/agent/post-call-graph";
-import type { CourseContext, DemoOverrides } from "@pinbound/agent/state";
-import { getDb } from "@pinbound/db/client";
-import { calls, courses } from "@pinbound/db/schema";
-import { CALL_CHANNELS } from "@pinbound/db/types";
+import { saveCompletedCall } from "@pinbound/db/queries/calls";
+import {
+  loadAnyDemoCourseContext,
+  loadCourseContextById,
+  loadCourseContextByPinboundPhone,
+  loadCourseContextBySlug,
+} from "@pinbound/db/queries/courses";
 import type {
   CallActions,
   CallChannel,
+  CourseContext,
+  DemoOverrides,
   LatencyMetrics,
   TranscriptTurn,
-} from "@pinbound/db/types";
-import { eq } from "drizzle-orm";
+} from "@pinbound/shared/types";
+import { CALL_CHANNELS, demoOverridesSchema } from "@pinbound/shared/types";
 import { z } from "zod";
 
 const DEMO_COURSE_SLUG = "pinecrest-golf-club";
@@ -25,14 +26,7 @@ const roomMetadataSchema = z.object({
   courseId: z.string().optional(),
   courseSlug: z.string().optional(),
   channel: z.enum(CALL_CHANNELS).optional(),
-  demoOverrides: z
-    .object({
-      frostDelay: z.boolean().optional(),
-      frostDelayUntil: z.string().max(40).optional(),
-      cartPathOnly: z.boolean().optional(),
-      afterHours: z.boolean().optional(),
-    })
-    .optional(),
+  demoOverrides: demoOverridesSchema.optional(),
 });
 
 export interface ResolvedCallSession {
@@ -60,47 +54,9 @@ const parseRoomMetadata = (rawMetadata: string | undefined) => {
   return parsed.success ? parsed.data : null;
 };
 
-const loadCourseByPinboundPhone = async (pinboundPhoneE164: string) => {
-  const db = getDb();
-
-  const rows = await db
-    .select({ id: courses.id })
-    .from(courses)
-    .where(eq(courses.pinboundPhone, pinboundPhoneE164))
-    .limit(1);
-
-  const match = rows.at(0);
-
-  if (match === undefined) {
-    return null;
-  }
-
-  return await loadCourseContextById(match.id);
-};
-
-const loadDemoFallbackCourse = async () => {
-  const bySlug = await loadCourseContextBySlug(DEMO_COURSE_SLUG);
-
-  if (bySlug !== null) {
-    return bySlug;
-  }
-
-  const db = getDb();
-
-  const demoRows = await db
-    .select({ id: courses.id })
-    .from(courses)
-    .where(eq(courses.isDemo, true))
-    .limit(1);
-
-  const demoCourse = demoRows.at(0);
-
-  if (demoCourse === undefined) {
-    return null;
-  }
-
-  return await loadCourseContextById(demoCourse.id);
-};
+const loadDemoFallbackCourse = async () =>
+  (await loadCourseContextBySlug(DEMO_COURSE_SLUG)) ??
+  (await loadAnyDemoCourseContext());
 
 const resolveCourseFromSources = async (
   metadata: z.infer<typeof roomMetadataSchema> | null,
@@ -123,7 +79,7 @@ const resolveCourseFromSources = async (
   }
 
   if (dialedPhoneE164 !== null) {
-    const found = await loadCourseByPinboundPhone(dialedPhoneE164);
+    const found = await loadCourseContextByPinboundPhone(dialedPhoneE164);
 
     if (found !== null) {
       return found;
@@ -172,34 +128,6 @@ export const resolveCallSession = async (
   } satisfies ResolvedCallSession;
 };
 
-export const createActiveCallRecord = async (input: {
-  courseId: string;
-  livekitRoomName: string;
-  channel: CallChannel;
-  callerPhone: string | null;
-}) => {
-  const db = getDb();
-
-  const inserted = await db
-    .insert(calls)
-    .values({
-      callerPhone: input.callerPhone,
-      channel: input.channel,
-      courseId: input.courseId,
-      livekitRoomName: input.livekitRoomName,
-      status: "active",
-    })
-    .returning({ id: calls.id });
-
-  const created = inserted.at(0);
-
-  if (created === undefined) {
-    throw new Error("Failed to insert active call record into Neon.");
-  }
-
-  return created.id;
-};
-
 export interface FinalizeCallInput {
   callId: string;
   courseContext: CourseContext;
@@ -218,20 +146,14 @@ export const finalizeCallAndAnalyze = async (input: FinalizeCallInput) => {
     Math.round((endedAt.getTime() - input.startedAtMs) / 1000)
   );
 
-  const db = getDb();
-
-  await db
-    .update(calls)
-    .set({
-      durationSeconds,
-      endedAt,
-      actionsTaken: input.actionsTaken,
-      langsmithRunId: input.langsmithRunId,
-      latencyMetrics: input.latencyMetrics,
-      status: "completed",
-      transcript: input.transcript,
-    })
-    .where(eq(calls.id, input.callId));
+  await saveCompletedCall(input.callId, {
+    durationSeconds,
+    endedAt,
+    actionsTaken: input.actionsTaken,
+    langsmithRunId: input.langsmithRunId,
+    latencyMetrics: input.latencyMetrics,
+    transcript: input.transcript,
+  });
 
   const postCallGraph = await createPostCallGraph();
 

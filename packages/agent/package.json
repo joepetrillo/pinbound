@@ -5,7 +5,6 @@
   "type": "module",
   "exports": {
     "./checkpointer": "./src/infra/checkpointer.ts",
-    "./course-loader": "./src/domain/course-loader.ts",
     "./hours-and-phone": "./src/domain/hours-and-phone.ts",
     "./live-call-graph": "./src/graphs/live-call.ts",
     "./model": "./src/infra/model.ts",
@@ -18,6 +17,7 @@
   "scripts": {
     "checkpointer:setup": "bun --env-file=../../.env run src/infra/setup-checkpointer.ts",
     "eval": "bun --env-file=../../.env run src/evals/run-evals.ts",
+    "test": "node --test 'src/**/*.test.ts'",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -26,7 +26,7 @@
     "@langchain/langgraph": "^1.8.1",
     "@langchain/langgraph-checkpoint-postgres": "^1.2.0",
     "@pinbound/db": "workspace:*",
-    "drizzle-orm": "catalog:",
+    "@pinbound/shared": "workspace:*",
     "langchain": "^1.6.13",
     "langsmith": "^0.16.2",
     "pg": "^8.23.1",

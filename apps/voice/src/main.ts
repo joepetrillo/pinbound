@@ -11,10 +11,10 @@ import {
 import type { JobContext, JobProcess } from "@livekit/agents";
 import { createRuntimeCheckpointer } from "@pinbound/agent/checkpointer";
 import { createLiveCallGraph } from "@pinbound/agent/live-call-graph";
-import type { CallActions, TranscriptTurn } from "@pinbound/db/types";
+import { createActiveCall } from "@pinbound/db/queries/calls";
+import type { CallActions, TranscriptTurn } from "@pinbound/shared/types";
 
 import {
-  createActiveCallRecord,
   finalizeCallAndAnalyze,
   resolveCallSession,
 } from "./call-lifecycle.ts";
@@ -94,7 +94,7 @@ export default defineAgent({
         ? `${roomName}#${ctx.job.id}`
         : `${roomName}#${startedAtMs}`;
 
-    const callId = await createActiveCallRecord({
+    const callId = await createActiveCall({
       callerPhone: resolved.callerPhone,
       channel: resolved.channel,
       courseId: resolved.courseContext.id,

@@ -4,39 +4,13 @@ import type {
   RemoteParticipant,
   Room,
 } from "@livekit/rtc-node";
-import type { DemoOverrides, SmsPreview } from "@pinbound/agent/state";
-import { z } from "zod";
-
-export const PINBOUND_DEMO_TOPIC = "pinbound.demo";
-export const PINBOUND_EVENTS_TOPIC = "pinbound.events";
-
-const inboundDemoMessageSchema = z.object({
-  type: z.literal("demo_overrides"),
-  frostDelay: z.boolean().optional(),
-  frostDelayUntil: z.string().max(40).optional(),
-  cartPathOnly: z.boolean().optional(),
-  afterHours: z.boolean().optional(),
-});
-
-export type OutboundPinboundEvent =
-  | {
-      type: "call_started";
-      callId: string;
-      courseName: string;
-    }
-  | {
-      type: "demo_overrides_ack";
-      overrides: DemoOverrides;
-    }
-  | {
-      type: "sms_preview";
-      preview: SmsPreview;
-    }
-  | {
-      type: "transfer_status";
-      status: "initiated" | "succeeded" | "failed";
-      destination?: string;
-    };
+import {
+  PINBOUND_DEMO_TOPIC,
+  PINBOUND_EVENTS_TOPIC,
+  inboundDemoMessageSchema,
+} from "@pinbound/shared/room-events";
+import type { OutboundPinboundEvent } from "@pinbound/shared/room-events";
+import type { DemoOverrides } from "@pinbound/shared/types";
 
 const textDecoder = new TextDecoder();
 const textEncoder = new TextEncoder();

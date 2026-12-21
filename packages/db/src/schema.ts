@@ -1,15 +1,3 @@
-import { relations } from "drizzle-orm";
-import {
-  boolean,
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-  uuid,
-} from "drizzle-orm/pg-core";
-
 import type {
   CallActions,
   CallChannel,
@@ -23,7 +11,18 @@ import type {
   KnowledgeGap,
   LatencyMetrics,
   TranscriptTurn,
-} from "./types.ts";
+} from "@pinbound/shared/types";
+import { relations } from "drizzle-orm";
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 export const courses = pgTable(
   "courses",

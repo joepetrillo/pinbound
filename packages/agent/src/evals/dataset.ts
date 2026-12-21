@@ -1,4 +1,8 @@
-import { CALL_CHANNELS, dailyStatusSchema } from "@pinbound/db/types";
+import {
+  CALL_CHANNELS,
+  dailyStatusSchema,
+  demoOverridesSchema,
+} from "@pinbound/shared/types";
 import { z } from "zod";
 
 export const evalTurnSchema = z.object({
@@ -7,13 +11,6 @@ export const evalTurnSchema = z.object({
 });
 
 export type EvalTurn = z.infer<typeof evalTurnSchema>;
-
-const demoOverridesSchema = z.object({
-  frostDelay: z.boolean().optional(),
-  frostDelayUntil: z.string().optional(),
-  cartPathOnly: z.boolean().optional(),
-  afterHours: z.boolean().optional(),
-});
 
 export const evalScenarioInputSchema = z.object({
   scenarioId: z.string(),

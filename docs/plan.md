@@ -20,7 +20,8 @@ Build a 24/7 voice receptionist for golf pro shops. Staff should be able to upda
 - [apps/voice](../apps/voice/src/main.ts) owns sessions, audio, interruptions, room events, transfer execution and call finalization.
 - [apps/web](../apps/web/src/app/page.tsx) serves the landing page. Staff and public calling interfaces remain planned.
 - [packages/agent](../packages/agent/src) contains domain logic, graphs, model and checkpoint infrastructure, tool definitions and executors, and evaluations.
-- [packages/db](../packages/db/src/schema.ts) owns the Drizzle schema, shared types, Neon HTTP client, seed script and Pinecrest demo data.
+- [packages/db](../packages/db/src/schema.ts) owns the Drizzle schema, Neon HTTP client, seed script and Pinecrest demo data. Reads and writes live in [queries](../packages/db/src/queries), so apps and graphs don't build SQL themselves.
+- [packages/shared](../packages/shared/src/types.ts) holds the types used across workspaces and the [messages](../packages/shared/src/room-events.ts) the voice worker and browser exchange.
 
 The application tables are `courses`, `course_faqs`, `calls` and `callback_tickets`. The [Drizzle configuration](../packages/db/drizzle.config.ts) targets the public schema and excludes LangGraph's four checkpoint tables. Use the direct database connection for schema operations and checkpoint setup. Runtime Drizzle HTTP queries and the checkpointer's separate `pg.Pool` prefer the pooled URL.
 
@@ -56,7 +57,7 @@ The [evaluation runner](../packages/agent/src/evals/run-evals.ts) exercises 26 t
 
 Two follow-ups remain open. The current runner replaces examples in its selected LangSmith dataset, and phone scenarios can reach Twilio if live SMS is enabled. Use a disposable dataset and keep SMS disabled until both safeguards are implemented.
 
-Call metrics currently summarize independent timing events. Add per-turn playback timings and link all turn runs to the call before treating these values as measured end-to-end latency. Test whether interruptions leave the model remembering words the caller never heard.
+Call metrics currently summarize independent timing events. Add per-turn playback timings and link all turn runs to the call before treating these values as measured end-to-end latency. Test whether interruptions leave the model remembering words the caller never heard. A tool interrupted before it reports back is marked `interrupted` in the model's history, but it may still have finished in the background.
 
 ## 5. Planned web routes
 
@@ -75,7 +76,7 @@ Use Server Components for reads, server-side authorization for every course oper
 ## 6. Milestone tracker
 
 - [x] **M1 — Workspace and database foundation**
-  - Four workspaces, landing page, shared database schema and Pinecrest seed. The current fixture has 15 FAQs. The seed adds two sample calls and an open ticket when the course has no calls.
+  - Four original workspaces, landing page, shared database schema and Pinecrest seed. The current fixture has 15 FAQs. The seed adds two sample calls and an open ticket when the course has no calls.
 - [x] **M2 — LangGraph and LangSmith**
   - Live and post-call graphs, PostgreSQL checkpoints, three tools and the text evaluation suite.
   - Historical M2 results for Claude Haiku were 100% for formatting, tool trajectory and fact constraints, and 87.6% for groundedness and helpfulness. Re-run before publishing updated benchmarks.

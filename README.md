@@ -75,7 +75,8 @@ Shared versions live in the root [Bun catalog](https://bun.com/docs/pm/catalogs)
 | Command | Purpose |
 | --- | --- |
 | `bun run check` / `bun run fix` | Check formatting and lint rules or apply automatic fixes |
-| `bun run typecheck` | Type-check all four workspaces |
+| `bun run typecheck` | Type-check every workspace |
+| `bun run test` | Run the unit tests, which need no keys or network |
 | `bun run build` / `bun run start` | Build or serve the Next.js production app |
 | `bun run db:generate` / `bun run db:studio` | Generate Drizzle migrations or inspect the configured database |
 | `bun run eval` | Run the 26 text scenarios against LangSmith and the configured model |

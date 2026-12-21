@@ -1,12 +1,11 @@
-import { DAYS_OF_WEEK } from "@pinbound/db/types";
+import { DAYS_OF_WEEK } from "@pinbound/shared/types";
 import type {
   CourseHours,
   DailyStatus,
   DayHours,
   DayOfWeek,
-} from "@pinbound/db/types";
-
-import type { DemoOverrides } from "../graphs/state.ts";
+  DemoOverrides,
+} from "@pinbound/shared/types";
 
 const NON_DIGIT_OR_PLUS_REGEX = /[^\d+]/gu;
 const E164_REGEX = /^\+[1-9]\d{6,14}$/u;
