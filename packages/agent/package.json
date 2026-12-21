@@ -18,6 +18,7 @@
   "scripts": {
     "checkpointer:setup": "bun --env-file=../../.env run src/infra/setup-checkpointer.ts",
     "eval": "bun --env-file=../../.env run src/evals/run-evals.ts",
+    "test": "node --test 'src/**/*.test.ts'",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

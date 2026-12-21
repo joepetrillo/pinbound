@@ -21,6 +21,7 @@ import {
 } from "../infra/model.ts";
 import { LIVE_CALL_TOOLS } from "../tools/definitions.ts";
 import { executeGuardDecision } from "../tools/executors.ts";
+import { closeInterruptedToolCalls } from "./message-history.ts";
 import { LiveCallStateAnnotation } from "./state.ts";
 import type {
   CourseContext,
@@ -159,7 +160,7 @@ export const createLiveCallGraph = async (
 
     const response = await modelWithTools.invoke([
       new SystemMessage(systemPrompt),
-      ...state.messages,
+      ...closeInterruptedToolCalls(state.messages),
     ]);
 
     return {
