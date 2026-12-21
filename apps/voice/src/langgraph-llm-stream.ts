@@ -4,12 +4,13 @@ import { AIMessageChunk, HumanMessage } from "@langchain/core/messages";
 import { llm } from "@livekit/agents";
 import type { APIConnectOptions } from "@livekit/agents";
 import type { createLiveCallGraph } from "@pinbound/agent/live-call-graph";
+import type { LiveCallState } from "@pinbound/agent/state";
 import type {
+  CallActions,
+  CallChannel,
   DemoOverrides,
-  LiveCallState,
   SmsPreview,
-} from "@pinbound/agent/state";
-import type { CallActions, CallChannel } from "@pinbound/db/types";
+} from "@pinbound/shared/types";
 import { z } from "zod";
 
 export type CompiledLiveCallGraph = Awaited<

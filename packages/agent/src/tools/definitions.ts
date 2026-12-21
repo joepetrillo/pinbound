@@ -1,5 +1,5 @@
 import { tool } from "@langchain/core/tools";
-import { CALLBACK_CATEGORIES } from "@pinbound/db/types";
+import { CALLBACK_CATEGORIES } from "@pinbound/shared/types";
 import { z } from "zod";
 
 export const sendBookingLinkSmsSchema = z.object({

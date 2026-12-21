@@ -27,6 +27,7 @@
     "@langchain/langgraph": "^1.8.1",
     "@langchain/langgraph-checkpoint-postgres": "^1.2.0",
     "@pinbound/db": "workspace:*",
+    "@pinbound/shared": "workspace:*",
     "drizzle-orm": "catalog:",
     "langchain": "^1.6.13",
     "langsmith": "^0.16.2",

@@ -1,5 +1,5 @@
 import type { metrics } from "@livekit/agents";
-import type { LatencyMetrics } from "@pinbound/db/types";
+import type { LatencyMetrics } from "@pinbound/shared/types";
 
 const averageRounded = (values: number[]) => {
   if (values.length === 0) {

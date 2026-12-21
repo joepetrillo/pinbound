@@ -146,3 +146,43 @@ export const createDefaultDailyStatus = () =>
     aerification: false,
     updatedAt: new Date().toISOString(),
   }) satisfies DailyStatus;
+
+export interface CourseFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface CourseContext {
+  id: string;
+  slug: string;
+  isDemo: boolean;
+  name: string;
+  timezone: string;
+  bookingUrl: string | null;
+  greeting: string;
+  hours: CourseHours;
+  ratesText: string;
+  policiesText: string;
+  publicPhone: string | null;
+  pinboundPhone: string | null;
+  transferPhone: string | null;
+  dailyStatus: DailyStatus;
+  faqs: CourseFaqItem[];
+}
+
+export const demoOverridesSchema = z.object({
+  frostDelay: z.boolean().optional(),
+  frostDelayUntil: z.string().max(40).optional(),
+  cartPathOnly: z.boolean().optional(),
+  afterHours: z.boolean().optional(),
+});
+
+export type DemoOverrides = z.infer<typeof demoOverridesSchema>;
+
+export interface SmsPreview {
+  to: string;
+  body: string;
+  bookingUrl: string;
+  simulated: boolean;
+  sentAt: string;
+}

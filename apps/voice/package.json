@@ -14,6 +14,7 @@
     "@livekit/rtc-node": "^1.2.4",
     "@pinbound/agent": "workspace:*",
     "@pinbound/db": "workspace:*",
+    "@pinbound/shared": "workspace:*",
     "drizzle-orm": "catalog:",
     "livekit-server-sdk": "^2.21.0",
     "zod": "catalog:"

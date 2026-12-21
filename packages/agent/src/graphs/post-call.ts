@@ -4,8 +4,12 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { getDb } from "@pinbound/db/client";
 import { calls } from "@pinbound/db/schema";
-import { CALL_INTENTS, CALL_SENTIMENTS } from "@pinbound/db/types";
-import type { KnowledgeGap, TranscriptTurn } from "@pinbound/db/types";
+import { CALL_INTENTS, CALL_SENTIMENTS } from "@pinbound/shared/types";
+import type {
+  CourseContext,
+  KnowledgeGap,
+  TranscriptTurn,
+} from "@pinbound/shared/types";
 import { eq } from "drizzle-orm";
 import { Client } from "langsmith";
 import { z } from "zod";
@@ -13,7 +17,6 @@ import { z } from "zod";
 import { loadCourseContextById } from "../domain/course-loader.ts";
 import { POST_CALL_ANALYSIS_SYSTEM_PROMPT } from "../domain/prompts.ts";
 import { createChatModel } from "../infra/model.ts";
-import type { CourseContext } from "./state.ts";
 
 export const postCallAnalysisSchema = z.object({
   knowledgeGaps: z.array(

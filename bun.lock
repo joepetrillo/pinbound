@@ -27,6 +27,7 @@
         "@livekit/rtc-node": "^1.2.4",
         "@pinbound/agent": "workspace:*",
         "@pinbound/db": "workspace:*",
+        "@pinbound/shared": "workspace:*",
         "drizzle-orm": "catalog:",
         "livekit-server-sdk": "^2.21.0",
         "zod": "catalog:",
@@ -72,6 +73,7 @@
         "@langchain/langgraph": "^1.8.1",
         "@langchain/langgraph-checkpoint-postgres": "^1.2.0",
         "@pinbound/db": "workspace:*",
+        "@pinbound/shared": "workspace:*",
         "drizzle-orm": "catalog:",
         "langchain": "^1.6.13",
         "langsmith": "^0.16.2",
@@ -89,12 +91,23 @@
       "version": "0.1.0",
       "dependencies": {
         "@neondatabase/serverless": "^1.0.2",
+        "@pinbound/shared": "workspace:*",
         "drizzle-orm": "catalog:",
-        "zod": "catalog:",
       },
       "devDependencies": {
         "@types/node": "catalog:",
         "drizzle-kit": "^0.31.8",
+        "typescript": "catalog:",
+      },
+    },
+    "packages/shared": {
+      "name": "@pinbound/shared",
+      "version": "0.1.0",
+      "dependencies": {
+        "zod": "catalog:",
+      },
+      "devDependencies": {
+        "@types/node": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -708,6 +721,8 @@
     "@pinbound/agent": ["@pinbound/agent@workspace:packages/agent"],
 
     "@pinbound/db": ["@pinbound/db@workspace:packages/db"],
+
+    "@pinbound/shared": ["@pinbound/shared@workspace:packages/shared"],
 
     "@pinbound/voice": ["@pinbound/voice@workspace:apps/voice"],
 

@@ -1,14 +1,10 @@
 import { ToolMessage } from "@langchain/core/messages";
 import { getDb } from "@pinbound/db/client";
 import { callbackTickets } from "@pinbound/db/schema";
-import type { CallActions } from "@pinbound/db/types";
+import type { CallActions, SmsPreview } from "@pinbound/shared/types";
 import { eq } from "drizzle-orm";
 
-import type {
-  GuardDecision,
-  LiveCallState,
-  SmsPreview,
-} from "../graphs/state.ts";
+import type { GuardDecision, LiveCallState } from "../graphs/state.ts";
 import { sendTwilioSms } from "./twilio-sms.ts";
 
 export interface DecisionOutcome {

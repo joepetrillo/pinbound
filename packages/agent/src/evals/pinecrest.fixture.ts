@@ -1,7 +1,5 @@
 import { PINECREST_DEMO_COURSE } from "@pinbound/db/demo-course-data";
-import type { DailyStatus } from "@pinbound/db/types";
-
-import type { CourseContext } from "../graphs/state.ts";
+import type { CourseContext, DailyStatus } from "@pinbound/shared/types";
 
 export interface PinecrestFixtureOverrides {
   transferPhone?: string | null;

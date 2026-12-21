@@ -1,8 +1,7 @@
 import { getDb } from "@pinbound/db/client";
 import { courseFaqs, courses } from "@pinbound/db/schema";
+import type { CourseContext } from "@pinbound/shared/types";
 import { asc, eq } from "drizzle-orm";
-
-import type { CourseContext } from "../graphs/state.ts";
 
 export const loadCourseContextById = async (courseId: string) => {
   const db = getDb();

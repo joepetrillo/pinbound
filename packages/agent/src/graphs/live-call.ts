@@ -2,7 +2,7 @@ import { AIMessage, SystemMessage } from "@langchain/core/messages";
 import type { ToolMessage } from "@langchain/core/messages";
 import { END, START, StateGraph } from "@langchain/langgraph";
 import type { BaseCheckpointSaver } from "@langchain/langgraph";
-import type { CallActions } from "@pinbound/db/types";
+import type { CallActions, CourseContext } from "@pinbound/shared/types";
 
 import {
   fetchFreshDailyStatus,
@@ -23,12 +23,7 @@ import { LIVE_CALL_TOOLS } from "../tools/definitions.ts";
 import { executeGuardDecision } from "../tools/executors.ts";
 import { closeInterruptedToolCalls } from "./message-history.ts";
 import { LiveCallStateAnnotation } from "./state.ts";
-import type {
-  CourseContext,
-  GuardDecision,
-  LiveCallState,
-  LiveCallUpdate,
-} from "./state.ts";
+import type { GuardDecision, LiveCallState, LiveCallUpdate } from "./state.ts";
 
 export interface CreateLiveCallGraphOptions {
   model?: string;

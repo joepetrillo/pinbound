@@ -1,7 +1,11 @@
-import { DAYS_OF_WEEK } from "@pinbound/db/types";
-import type { CourseHours, DailyStatus } from "@pinbound/db/types";
+import { DAYS_OF_WEEK } from "@pinbound/shared/types";
+import type {
+  CourseContext,
+  CourseHours,
+  DailyStatus,
+} from "@pinbound/shared/types";
 
-import type { CourseContext, LiveCallState } from "../graphs/state.ts";
+import type { LiveCallState } from "../graphs/state.ts";
 import { formatTime12h } from "./hours-and-phone.ts";
 
 const formatHoursSchedule = (hours: CourseHours) => {

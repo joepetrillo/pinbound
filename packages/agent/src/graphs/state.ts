@@ -4,47 +4,10 @@ import type {
   CallActions,
   CallChannel,
   CallbackCategory,
-  CourseHours,
-  DailyStatus,
-} from "@pinbound/db/types";
-
-export interface CourseFaqItem {
-  question: string;
-  answer: string;
-}
-
-export interface CourseContext {
-  id: string;
-  slug: string;
-  isDemo: boolean;
-  name: string;
-  timezone: string;
-  bookingUrl: string | null;
-  greeting: string;
-  hours: CourseHours;
-  ratesText: string;
-  policiesText: string;
-  publicPhone: string | null;
-  pinboundPhone: string | null;
-  transferPhone: string | null;
-  dailyStatus: DailyStatus;
-  faqs: CourseFaqItem[];
-}
-
-export interface DemoOverrides {
-  frostDelay?: boolean;
-  frostDelayUntil?: string;
-  cartPathOnly?: boolean;
-  afterHours?: boolean;
-}
-
-export interface SmsPreview {
-  to: string;
-  body: string;
-  bookingUrl: string;
-  simulated: boolean;
-  sentAt: string;
-}
+  CourseContext,
+  DemoOverrides,
+  SmsPreview,
+} from "@pinbound/shared/types";
 
 export type GuardDecision =
   | {

@@ -6,16 +6,17 @@ import {
 } from "@pinbound/agent/course-loader";
 import { normalizePhoneToE164 } from "@pinbound/agent/hours-and-phone";
 import { createPostCallGraph } from "@pinbound/agent/post-call-graph";
-import type { CourseContext, DemoOverrides } from "@pinbound/agent/state";
 import { getDb } from "@pinbound/db/client";
 import { calls, courses } from "@pinbound/db/schema";
-import { CALL_CHANNELS } from "@pinbound/db/types";
 import type {
   CallActions,
   CallChannel,
+  CourseContext,
+  DemoOverrides,
   LatencyMetrics,
   TranscriptTurn,
-} from "@pinbound/db/types";
+} from "@pinbound/shared/types";
+import { CALL_CHANNELS, demoOverridesSchema } from "@pinbound/shared/types";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
@@ -25,14 +26,7 @@ const roomMetadataSchema = z.object({
   courseId: z.string().optional(),
   courseSlug: z.string().optional(),
   channel: z.enum(CALL_CHANNELS).optional(),
-  demoOverrides: z
-    .object({
-      frostDelay: z.boolean().optional(),
-      frostDelayUntil: z.string().max(40).optional(),
-      cartPathOnly: z.boolean().optional(),
-      afterHours: z.boolean().optional(),
-    })
-    .optional(),
+  demoOverrides: demoOverridesSchema.optional(),
 });
 
 export interface ResolvedCallSession {

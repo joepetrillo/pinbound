@@ -11,7 +11,7 @@ import {
 import type { JobContext, JobProcess } from "@livekit/agents";
 import { createRuntimeCheckpointer } from "@pinbound/agent/checkpointer";
 import { createLiveCallGraph } from "@pinbound/agent/live-call-graph";
-import type { CallActions, TranscriptTurn } from "@pinbound/db/types";
+import type { CallActions, TranscriptTurn } from "@pinbound/shared/types";
 
 import {
   createActiveCallRecord,
