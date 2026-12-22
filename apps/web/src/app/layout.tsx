@@ -1,3 +1,5 @@
+import { env } from "node:process";
+
 import { ThemeProvider } from "@wrksz/themes/next";
 import type { Metadata } from "next";
 import { Geist_Mono } from "next/font/google";
@@ -20,8 +22,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl =
+  env.VERCEL_PROJECT_PRODUCTION_URL === undefined
+    ? "http://localhost:3000"
+    : `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
+
 export const metadata: Metadata = {
-  title: "Pinbound — 24/7 AI Voice Receptionist for Golf Pro Shops",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Pinbound — 24/7 AI Voice Receptionist for Golf Pro Shops",
+    template: "%s · Pinbound",
+  },
   description:
     "Answer every golfer call 24/7 with live course conditions, booking link texts, and smart pro shop routing.",
 };

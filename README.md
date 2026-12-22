@@ -2,7 +2,7 @@
 
 Pinbound answers golf pro shop calls using a speech-to-text → language model → text-to-speech pipeline. The voice worker can answer questions from a course profile, offer a booking link, record a callback and request a staff transfer. It has no live tee sheet and cannot reserve a tee time.
 
-**Current status** — The worker runs locally against LiveKit Cloud. The Next.js app is a landing page. Staff authentication, the dashboard, public browser calls, live telephone validation and production deployment are [planned milestones](docs/plan.md).
+**Current status** — The worker runs locally against LiveKit Cloud. The Next.js app has a landing page, staff sign-in and an empty dashboard shell. Dashboard data, public browser calls, live telephone validation and production deployment are [planned milestones](docs/plan.md).
 
 ## Run locally
 
@@ -13,11 +13,11 @@ bun install --frozen-lockfile
 cp -n .env.example .env
 ```
 
-For the landing page alone, run `bun run dev` and open [localhost:3000](http://localhost:3000). The page doesn't start the voice worker.
+For the web app alone, fill in the two Neon Auth settings below, run `bun run dev` and open [localhost:3000](http://localhost:3000). It doesn't start the voice worker.
 
 ### Configure the worker
 
-Keep credentials in the untracked root `.env`. The voice, database and agent scripts explicitly load that file. The Next.js workspace has its own environment loading conventions.
+Keep credentials in the untracked root `.env`. The voice, web, database and agent scripts explicitly load that file.
 
 | Purpose | Settings |
 | --- | --- |
@@ -27,7 +27,7 @@ Keep credentials in the untracked root `.env`. The voice, database and agent scr
 | LiveKit | Sign in locally using the CLI. The SIP transfer helper separately requires `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`. |
 | LangSmith | Set `LANGSMITH_TRACING`, `LANGSMITH_API_KEY` and `LANGSMITH_PROJECT` for tracing. For local testing without LangSmith, set tracing to false and leave the key empty. Post-call feedback checks for the key separately. |
 | SMS | Keep `TWILIO_SMS_ENABLED=false` for development and evaluations. Live sends require Twilio credentials and a sender number. |
-| Web | The Neon Auth settings and `NEXT_PUBLIC_LIVEKIT_URL` are placeholders for future web work. Keep all secrets server-side. |
+| Web | Set `NEON_AUTH_BASE_URL` to the Auth URL of the Neon `dev` branch and `NEON_AUTH_COOKIE_SECRET` to the output of `openssl rand -base64 32`. `NEXT_PUBLIC_LIVEKIT_URL` is a placeholder for future web work. Keep all secrets server-side. |
 
 Use a dedicated development database. For a new database, review the target before running the following commands. They apply the application schema, initialize LangGraph tables and seed Pinecrest. Re-seeding updates the demo course and replaces its FAQs.
 
@@ -67,6 +67,19 @@ flowchart LR
 2. [The adapter](apps/voice/src/langgraph-llm-stream.ts) passes the latest caller text to [the live graph](packages/agent/src/graphs/live-call.ts). The call ID identifies its checkpoint thread.
 3. The graph loads course information, checks local hours and builds [the prompt](packages/agent/src/domain/prompts.ts). Later turns refresh daily conditions. Tool requests go through [policy checks](packages/agent/src/domain/policy-guard.ts) and [executors](packages/agent/src/tools/executors.ts) before the model responds again.
 4. The adapter forwards responder text to LiveKit for playback. At shutdown, the worker saves the transcript and awaits [post-call analysis](packages/agent/src/graphs/post-call.ts).
+
+## Web app routes
+
+| Route | Signed out | Signed in |
+| --- | --- | --- |
+| `/` | Landing page | Redirects to `/dashboard` |
+| `/home` | Landing page | Landing page with a Dashboard button |
+| `/auth/sign-in` and `/auth/sign-up` | Form | Redirects to `/dashboard` |
+| `/dashboard` and below | Redirects to sign-in, then back | Dashboard |
+
+[proxy.ts](apps/web/src/proxy.ts) makes these redirects before a page renders. It's a shortcut, not the security check. Dashboard reads and actions must also call `requireUser` from [user-queries.ts](apps/web/src/features/user/user-queries.ts).
+
+Each Neon branch has its own users and Auth URL. Vercel production uses the Neon `production` branch. Local development and Vercel previews use `dev`. Neon Auth rejects sign-ins from sites it doesn't know, so add each new preview or production address to that branch's trusted domains.
 
 ## Development conventions
 
