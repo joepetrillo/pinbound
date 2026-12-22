@@ -22,7 +22,7 @@ const Home = () => (
   <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col justify-between px-6 py-10">
     <header className="flex items-center justify-between">
       <div className="flex items-center gap-2.5">
-        <span aria-hidden className="size-2.5 rounded-full bg-fairway" />
+        <span aria-hidden className="size-2.5 rounded-full bg-primary" />
         <span className="text-base font-semibold tracking-tight">Pinbound</span>
       </div>
       <ThemeSwitch />
