@@ -15,9 +15,11 @@ import {
 
 export default function MarketingLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-5xl flex-col px-4 md:px-6">
-      <header className="flex h-14 items-center gap-6">
-        <Brand href="/home" />
+    <div className="mx-auto flex min-h-svh w-full max-w-7xl flex-col px-4 md:px-6">
+      <header className="flex h-13 items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
+        <div className="flex">
+          <Brand href="/home" />
+        </div>
         <nav aria-label="Main" className="hidden md:flex">
           {MARKETING_LINKS.map(({ href, label }) => (
             <Link
@@ -29,7 +31,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
             </Link>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-1">
+        <div className="flex items-center justify-end gap-1">
           <Suspense fallback={<HeaderAccountLinksSkeleton />}>
             <HeaderAccountLinks />
           </Suspense>

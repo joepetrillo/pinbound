@@ -2,6 +2,7 @@ import { NEON_AUTH_SESSION_COOKIE_NAME } from "@neon/auth/server";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+import { MARKETING_LINKS } from "@/features/marketing/marketing-links";
 import {
   DASHBOARD_PATH,
   SIGN_IN_PATH,
@@ -12,7 +13,7 @@ import { auth } from "@/lib/auth";
 
 const renewOrRequireSession = auth.middleware({
   loginUrl: SIGN_IN_PATH,
-  publicRoutes: ["/home"],
+  publicRoutes: ["/home", ...MARKETING_LINKS.map(({ href }) => href)],
 });
 
 const hasSession = async (request: NextRequest) => {
@@ -31,7 +32,7 @@ const hasSession = async (request: NextRequest) => {
  *   through, so they still reach their server action.
  * - `/dashboard/*` sends signed-out visitors to sign-in, with `?next=` set to
  *   the page they asked for.
- * - `/home` is open to everyone. It's matched so the session cookie gets renewed.
+ * - `/home` and the other marketing pages are open to everyone. They're matched so the session cookie gets renewed.
  */
 export const proxy = async (request: NextRequest) => {
   const { pathname, search, searchParams } = request.nextUrl;
@@ -69,5 +70,14 @@ export const proxy = async (request: NextRequest) => {
 };
 
 export const config = {
-  matcher: ["/", "/home", "/auth/:path*", "/dashboard/:path*"],
+  matcher: [
+    "/",
+    "/home",
+    "/features",
+    "/pricing",
+    "/blog",
+    "/contact",
+    "/auth/:path*",
+    "/dashboard/:path*",
+  ],
 };

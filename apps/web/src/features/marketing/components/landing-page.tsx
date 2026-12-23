@@ -42,11 +42,7 @@ export const LandingPage = () => (
         Get started
       </Link>
     </section>
-    <section
-      aria-label="Features"
-      id="features"
-      className="grid gap-4 md:grid-cols-3"
-    >
+    <section aria-label="Features" className="grid gap-4 md:grid-cols-3">
       {CAPABILITIES.map(({ description, title }) => (
         <Card key={title}>
           <CardHeader>
