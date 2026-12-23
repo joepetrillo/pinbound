@@ -10,6 +10,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLayoutEffect } from "react";
 import type { ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand";
@@ -40,6 +41,13 @@ const isActivePage = (pathname: string, href: string) =>
 export const DashboardSidebar = ({ userMenu }: { userMenu: ReactNode }) => {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
+
+  useLayoutEffect(
+    () => () => {
+      setOpenMobile(false);
+    },
+    [setOpenMobile]
+  );
 
   const closeMobileMenu = () => {
     setOpenMobile(false);

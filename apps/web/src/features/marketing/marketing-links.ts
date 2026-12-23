@@ -27,9 +27,14 @@ export const FOOTER_LINK_GROUPS = [
     links: [
       { href: "/about", label: "About" },
       { href: "/contact", label: "Contact" },
+    ],
+    title: "Company",
+  },
+  {
+    links: [
       { href: "/privacy", label: "Privacy" },
       { href: "/terms", label: "Terms" },
     ],
-    title: "Company",
+    title: "Legal",
   },
 ] as const;
