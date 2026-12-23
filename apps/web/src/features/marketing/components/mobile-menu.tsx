@@ -9,8 +9,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { MARKETING_LINKS } from "@/features/marketing/marketing-links";
 
-const LINK_STAGGER_MS = 35;
-
 interface MobileMenuProps {
   /** The account buttons, which depend on who is signed in. */
   children: React.ReactNode;
@@ -49,16 +47,11 @@ export const MobileMenu = ({ children }: MobileMenuProps) => {
             </Dialog.Close>
           </div>
           <nav aria-label="Main" className="flex flex-1 flex-col py-10">
-            {MARKETING_LINKS.map(({ href, label }, index) => (
+            {MARKETING_LINKS.map(({ href, label }) => (
               <Link
-                className="animate-in py-2 text-3xl font-medium duration-200 fade-in-0 fill-mode-both slide-in-from-bottom-1 motion-reduce:animate-none"
+                className="animate-in py-2 text-3xl font-medium duration-200 fade-in-0 fill-mode-both slide-in-from-bottom-1 nth-2:delay-35 nth-3:delay-70 nth-4:delay-105 motion-reduce:animate-none"
                 href={href}
                 key={href}
-                style={
-                  {
-                    "--link-delay": `${index * LINK_STAGGER_MS}ms`,
-                  } as React.CSSProperties
-                }
               >
                 {label}
               </Link>
