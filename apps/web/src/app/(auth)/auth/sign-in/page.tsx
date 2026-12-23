@@ -10,15 +10,13 @@ import {
 } from "@/components/ui/card";
 import {
   AuthForm,
-  AuthFormSkeleton,
+  AuthFormFooter,
+  AuthFormFooterFallback,
 } from "@/features/user/components/auth-form";
-import { postSignInPathSchema } from "@/features/user/user-routes";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default function SignInPage({
-  searchParams,
-}: PageProps<"/auth/sign-in">) {
+export default function SignInPage() {
   return (
     <Card>
       <CardHeader>
@@ -28,14 +26,11 @@ export default function SignInPage({
         <CardDescription>Use your email and password.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Suspense fallback={<AuthFormSkeleton mode="sign-in" />}>
-          {searchParams.then((query) => (
-            <AuthForm
-              mode="sign-in"
-              next={postSignInPathSchema.parse(query.next)}
-            />
-          ))}
-        </Suspense>
+        <AuthForm mode="sign-in">
+          <Suspense fallback={<AuthFormFooterFallback mode="sign-in" />}>
+            <AuthFormFooter mode="sign-in" />
+          </Suspense>
+        </AuthForm>
       </CardContent>
     </Card>
   );

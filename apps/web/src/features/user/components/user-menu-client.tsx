@@ -3,15 +3,13 @@
 import {
   Home01Icon,
   Logout01Icon,
-  Moon02Icon,
-  Sun03Icon,
   UnfoldMoreIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useTheme } from "@wrksz/themes/client";
 import Link from "next/link";
 import { useTransition } from "react";
 
+import { ThemeMenuItem } from "@/components/theme-menu-item";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -34,13 +32,7 @@ interface UserMenuClientProps {
 
 export const UserMenuClient = ({ email, name }: UserMenuClientProps) => {
   const [isSigningOut, startSignOut] = useTransition();
-  const { resolvedTheme, setTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
   const displayName = name.length > 0 ? name : email;
-
-  const handleThemeChange = () => {
-    setTheme(isDark ? "light" : "dark");
-  };
 
   const handleSignOut = () => {
     startSignOut(async () => {
@@ -75,14 +67,7 @@ export const UserMenuClient = ({ email, name }: UserMenuClientProps) => {
             <HugeiconsIcon aria-hidden icon={UnfoldMoreIcon} strokeWidth={2} />
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top">
-            <DropdownMenuItem onClick={handleThemeChange}>
-              <HugeiconsIcon
-                aria-hidden
-                icon={isDark ? Sun03Icon : Moon02Icon}
-                strokeWidth={2}
-              />
-              {isDark ? "Light mode" : "Dark mode"}
-            </DropdownMenuItem>
+            <ThemeMenuItem />
             <DropdownMenuItem render={<Link href="/home" />}>
               <HugeiconsIcon aria-hidden icon={Home01Icon} strokeWidth={2} />
               Home page

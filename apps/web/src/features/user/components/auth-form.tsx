@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useActionState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -12,10 +13,11 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { signIn, signUp } from "@/features/user/user-actions";
 import {
+  DASHBOARD_PATH,
+  postSignInPathSchema,
   SIGN_IN_PATH,
   SIGN_UP_PATH,
   withNextPath,
@@ -44,12 +46,12 @@ const FORMS = {
 } as const;
 
 interface AuthFormProps {
+  /** The `AuthFormFooter`, which depends on the URL. */
+  children: React.ReactNode;
   mode: keyof typeof FORMS;
-  /** The dashboard page to open afterwards. */
-  next: string;
 }
 
-export const AuthForm = ({ mode, next }: AuthFormProps) => {
+export const AuthForm = ({ children, mode }: AuthFormProps) => {
   const form = FORMS[mode];
   const isSignUp = mode === "sign-up";
 
@@ -62,7 +64,6 @@ export const AuthForm = ({ mode, next }: AuthFormProps) => {
 
   return (
     <form action={formAction}>
-      <input name="next" type="hidden" value={next} />
       <FieldGroup>
         {isSignUp && (
           <Field>
@@ -115,36 +116,45 @@ export const AuthForm = ({ mode, next }: AuthFormProps) => {
             {isPending && <Spinner data-icon="inline-start" />}
             {form.submitLabel}
           </Button>
-          <FieldDescription className="text-center">
-            {form.otherPrompt}{" "}
-            <Link href={withNextPath(form.otherPath, next)}>
-              {form.otherLabel}
-            </Link>
-          </FieldDescription>
+          {children}
         </Field>
       </FieldGroup>
     </form>
   );
 };
 
-const FieldSkeleton = () => (
-  <div className="flex flex-col gap-3">
-    <Skeleton className="h-5 w-16" />
-    <Skeleton className="h-9 w-full" />
-  </div>
-);
+type AuthFormFooterProps = Pick<AuthFormProps, "mode">;
 
-export const AuthFormSkeleton = ({ mode }: Pick<AuthFormProps, "mode">) => (
-  <div aria-hidden className="flex flex-col gap-7">
-    {mode === "sign-up" && <FieldSkeleton />}
-    <FieldSkeleton />
-    <div className="flex flex-col gap-3">
-      <FieldSkeleton />
-      {mode === "sign-up" && <Skeleton className="h-5 w-40" />}
-    </div>
-    <div className="flex flex-col items-center gap-3">
-      <Skeleton className="h-9 w-full" />
-      <Skeleton className="h-5 w-48" />
-    </div>
-  </div>
+interface NextPathFieldsProps extends AuthFormFooterProps {
+  next: string;
+}
+
+const NextPathFields = ({ mode, next }: NextPathFieldsProps) => {
+  const { otherLabel, otherPath, otherPrompt } = FORMS[mode];
+
+  return (
+    <>
+      <input name="next" type="hidden" value={next} />
+      <FieldDescription className="text-center">
+        {otherPrompt}{" "}
+        <Link href={withNextPath(otherPath, next)}>{otherLabel}</Link>
+      </FieldDescription>
+    </>
+  );
+};
+
+export const AuthFormFooter = ({ mode }: AuthFormFooterProps) => {
+  const searchParams = useSearchParams();
+
+  return (
+    <NextPathFields
+      mode={mode}
+      next={postSignInPathSchema.parse(searchParams.get("next"))}
+    />
+  );
+};
+
+/** Looks the same as `AuthFormFooter`, so the form never shows a skeleton. */
+export const AuthFormFooterFallback = ({ mode }: AuthFormFooterProps) => (
+  <NextPathFields mode={mode} next={DASHBOARD_PATH} />
 );

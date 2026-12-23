@@ -10,15 +10,13 @@ import {
 } from "@/components/ui/card";
 import {
   AuthForm,
-  AuthFormSkeleton,
+  AuthFormFooter,
+  AuthFormFooterFallback,
 } from "@/features/user/components/auth-form";
-import { postSignInPathSchema } from "@/features/user/user-routes";
 
 export const metadata: Metadata = { title: "Sign up" };
 
-export default function SignUpPage({
-  searchParams,
-}: PageProps<"/auth/sign-up">) {
+export default function SignUpPage() {
   return (
     <Card>
       <CardHeader>
@@ -28,14 +26,11 @@ export default function SignUpPage({
         <CardDescription>Set up Pinbound for your pro shop.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Suspense fallback={<AuthFormSkeleton mode="sign-up" />}>
-          {searchParams.then((query) => (
-            <AuthForm
-              mode="sign-up"
-              next={postSignInPathSchema.parse(query.next)}
-            />
-          ))}
-        </Suspense>
+        <AuthForm mode="sign-up">
+          <Suspense fallback={<AuthFormFooterFallback mode="sign-up" />}>
+            <AuthFormFooter mode="sign-up" />
+          </Suspense>
+        </AuthForm>
       </CardContent>
     </Card>
   );
