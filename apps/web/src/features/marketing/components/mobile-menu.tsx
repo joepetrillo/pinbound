@@ -4,7 +4,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Cancel01Icon, Menu01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
-import { useState } from "react";
+import { startTransition, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { MARKETING_LINKS } from "@/features/marketing/marketing-links";
@@ -20,7 +20,9 @@ export const MobileMenu = ({ children }: MobileMenuProps) => {
 
   const closeOnLinkClick = (event: React.MouseEvent) => {
     if (event.target instanceof Element && event.target.closest("a")) {
-      setIsOpen(false);
+      startTransition(() => {
+        setIsOpen(false);
+      });
     }
   };
 
