@@ -7,8 +7,6 @@ import { auth } from "@/lib/auth";
 import { GENERIC_ERROR, signInSchema, signUpSchema } from "./user-schemas";
 import type { SignInValues, SignUpValues } from "./user-schemas";
 
-const ALREADY_REGISTERED_STATUS = 422;
-
 /** Returns the message to show, or null once signed in. */
 export const signIn = async (values: SignInValues) => {
   const parsed = signInSchema.safeParse(values);
@@ -42,12 +40,7 @@ export const signUp = async (values: SignUpValues) => {
   const { error } = await auth.signUp.email(parsed.data);
 
   if (error !== null) {
-    return {
-      error:
-        error.status === ALREADY_REGISTERED_STATUS
-          ? "This email already has an account. Sign in instead."
-          : GENERIC_ERROR,
-    };
+    return { error: "Couldn’t create your account. Try again or sign in." };
   }
 
   return { error: null };
