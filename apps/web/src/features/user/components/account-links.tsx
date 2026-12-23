@@ -29,10 +29,7 @@ export const HeaderAccountLinks = async () => {
       >
         Sign in
       </Link>
-      <Link
-        className={cn(buttonVariants(), "hidden md:inline-flex")}
-        href={SIGN_UP_PATH}
-      >
+      <Link className={buttonVariants()} href={SIGN_UP_PATH}>
         Sign up
       </Link>
     </>
@@ -66,8 +63,9 @@ export const MobileMenuAccountLinks = async () => {
   );
 };
 
+/** Sized like the Dashboard button, the smaller of the two results. */
 export const HeaderAccountLinksSkeleton = () => (
-  <Skeleton className="h-9 w-16" />
+  <Skeleton className="h-9 w-24.5" />
 );
 
 export const MobileMenuAccountLinksSkeleton = () => (

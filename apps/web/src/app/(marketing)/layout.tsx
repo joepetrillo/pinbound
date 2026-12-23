@@ -31,10 +31,12 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
             </Link>
           ))}
         </nav>
-        <div className="flex items-center justify-end gap-1">
+        <div className="hidden items-center justify-end gap-1 md:flex">
           <Suspense fallback={<HeaderAccountLinksSkeleton />}>
             <HeaderAccountLinks />
           </Suspense>
+        </div>
+        <div className="md:hidden">
           <MobileMenu>
             <Suspense fallback={<MobileMenuAccountLinksSkeleton />}>
               <MobileMenuAccountLinks />
@@ -42,7 +44,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
           </MobileMenu>
         </div>
       </header>
-      <main className="flex-1">{children}</main>
+      <main className="flex flex-1 flex-col">{children}</main>
       <footer className="flex flex-wrap items-center justify-between gap-4 border-t py-6 text-sm text-muted-foreground">
         Pinbound is in development.
         <ThemeToggle />
