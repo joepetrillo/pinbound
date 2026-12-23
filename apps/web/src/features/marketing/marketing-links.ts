@@ -10,6 +10,8 @@ export const FOOTER_LINK_GROUPS = [
     links: [
       { href: "/features", label: "Features" },
       { href: "/pricing", label: "Pricing" },
+      { href: "/how-it-works", label: "How it works" },
+      { href: "/security", label: "Security" },
     ],
     title: "Product",
   },
@@ -17,6 +19,7 @@ export const FOOTER_LINK_GROUPS = [
     links: [
       { href: "/blog", label: "Blog" },
       { href: "/help", label: "Help" },
+      { href: "/changelog", label: "Changelog" },
     ],
     title: "Resources",
   },

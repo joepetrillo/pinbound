@@ -70,7 +70,7 @@ export const UserMenuClient = ({ email, name }: UserMenuClientProps) => {
           <DropdownMenuContent side="top">
             <DropdownMenuItem render={<Link href="/home" />}>
               <HugeiconsIcon aria-hidden icon={Home01Icon} strokeWidth={2} />
-              Home page
+              Home
             </DropdownMenuItem>
             <div className="flex items-center gap-2.5 py-1 pr-1.5 pl-3 text-sm font-medium">
               <HugeiconsIcon
