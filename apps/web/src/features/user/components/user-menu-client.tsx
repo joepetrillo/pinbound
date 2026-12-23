@@ -9,7 +9,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { useTransition } from "react";
 
-import { ThemeMenuItem } from "@/components/theme-menu-item";
+import { ThemeSubmenu } from "@/components/theme-submenu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -67,7 +67,7 @@ export const UserMenuClient = ({ email, name }: UserMenuClientProps) => {
             <HugeiconsIcon aria-hidden icon={UnfoldMoreIcon} strokeWidth={2} />
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top">
-            <ThemeMenuItem />
+            <ThemeSubmenu />
             <DropdownMenuItem render={<Link href="/home" />}>
               <HugeiconsIcon aria-hidden icon={Home01Icon} strokeWidth={2} />
               Home page
