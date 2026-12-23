@@ -2,7 +2,6 @@ import { env } from "node:process";
 
 import { ThemeProvider } from "@wrksz/themes/next";
 import type { Metadata } from "next";
-import { Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 
 import { cn } from "@/lib/utils";
@@ -15,11 +14,6 @@ const allo = localFont({
   style: "normal",
   display: "swap",
   variable: "--font-allo",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
 });
 
 const siteUrl =
@@ -42,12 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       suppressHydrationWarning
       lang="en"
-      className={cn(
-        "antialiased",
-        "overflow-y-scroll",
-        allo.variable,
-        geistMono.variable
-      )}
+      className={cn("antialiased", "overflow-y-scroll", allo.variable)}
     >
       <body>
         <div className="isolate">

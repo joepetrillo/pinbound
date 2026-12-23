@@ -12,32 +12,6 @@ const E164_REGEX = /^\+[1-9]\d{6,14}$/u;
 const US_TEN_DIGIT_REGEX = /^\d{10}$/u;
 const US_ELEVEN_DIGIT_REGEX = /^1\d{10}$/u;
 
-const timeFormattersByZone = new Map<string, Intl.DateTimeFormat>();
-
-const getTimeFormatter = (timezone: string) => {
-  const safeTimezone =
-    timezone.trim().length > 0 ? timezone : "America/New_York";
-
-  const cached = timeFormattersByZone.get(safeTimezone);
-
-  if (cached !== undefined) {
-    return cached;
-  }
-
-  // oxlint-disable-next-line react-doctor/js-hoist-intl -- cached per dynamic course IANA timezone in timeFormattersByZone
-  const created = new Intl.DateTimeFormat("en-US", {
-    hour: "2-digit",
-    hourCycle: "h23",
-    minute: "2-digit",
-    timeZone: safeTimezone,
-    weekday: "long",
-  });
-
-  timeFormattersByZone.set(safeTimezone, created);
-
-  return created;
-};
-
 export interface ShopOpenResult {
   isOpen: boolean;
   dayOfWeek: DayOfWeek;
@@ -130,18 +104,20 @@ export const applyDemoOverrides = (
 };
 
 const getLocalDayAndTime = (date: Date, timezone: string) => {
-  const formatter = getTimeFormatter(timezone);
-  const parts = formatter.formatToParts(date);
+  const timeZone = timezone.trim().length > 0 ? timezone : "America/New_York";
 
-  const weekdayRaw =
-    parts.find((part) => part.type === "weekday")?.value.toLowerCase() ??
-    "monday";
+  const weekday = date
+    .toLocaleDateString("en-US", { timeZone, weekday: "long" })
+    .toLowerCase();
 
-  const hourRaw = parts.find((part) => part.type === "hour")?.value ?? "12";
-  const minuteRaw = parts.find((part) => part.type === "minute")?.value ?? "00";
+  const localTime24h = date.toLocaleTimeString("en-US", {
+    hour: "2-digit",
+    hourCycle: "h23",
+    minute: "2-digit",
+    timeZone,
+  });
 
-  const dayOfWeek = DAYS_OF_WEEK.find((day) => day === weekdayRaw) ?? "monday";
-  const localTime24h = `${hourRaw.padStart(2, "0")}:${minuteRaw.padStart(2, "0")}`;
+  const dayOfWeek = DAYS_OF_WEEK.find((day) => day === weekday) ?? "monday";
 
   return { dayOfWeek, localTime24h };
 };

@@ -86,7 +86,7 @@ Use Server Components for reads, server-side authorization for every course oper
 - [ ] **M4 — Neon Auth and staff dashboard**
   - Done: sign-in, sign-up, redirects and the dashboard shell with placeholder pages.
   - Implement the planned staff routes, organization ownership and authorized test calls. Validate local dates, hours and daily status expiration.
-  - Configure Neon Auth and server-side LiveKit credentials. Decide whether to return the room URL with the token or supply a public URL at build time.
+  - Configure server-side LiveKit credentials. Decide whether to return the room URL with the token or supply a public URL at build time.
 - [ ] **M5 — Public browser demo**
   - Issue short-lived room access, enforce rate limits, isolate demo data and controls, and connect the worker's existing three-minute cap and preview events to the UI.
 - [ ] **M6 — Twilio SIP and SMS**

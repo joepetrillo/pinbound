@@ -191,13 +191,13 @@ function Sidebar({
         <DrawerPrimitive.SwipeArea
           data-slot="sidebar-swipe-area"
           data-side={side}
-          className="fixed top-14 bottom-0 z-10 w-8 data-[side=left]:left-0 data-[side=right]:right-0"
+          className="fixed inset-y-0 z-10 w-8 data-[side=left]:left-0 data-[side=right]:right-0"
         />
         <DrawerContent
           dir={dir}
           data-sidebar="sidebar"
           data-mobile="true"
-          className="bg-sidebar text-sidebar-foreground data-[swipe-axis=x]:[--drawer-content-width:var(--sidebar-width)]"
+          className="bg-sidebar text-sidebar-foreground data-[swipe-axis=x]:[--drawer-content-width:var(--sidebar-width)] data-[swipe-axis=x]:sm:[--drawer-content-width:var(--sidebar-width)]"
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,

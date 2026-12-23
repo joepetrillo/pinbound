@@ -119,3 +119,29 @@ Oxlint + Oxfmt will catch most mechanical issues automatically. Focus your atten
 6. **Documentation** - Add comments for complex logic, but prefer self-documenting code
 
 Most formatting and common issues are automatically fixed by Oxlint + Oxfmt. Run `bunx ultracite fix` before committing to ensure compliance.
+
+## Pinbound conventions
+
+### Lint and shadcn
+
+- Fix the code when a lint rule fails. Don't add disable comments or ignore entries. Only files from the shadcn registry are ignored.
+- Use shadcn components as they come, with their default styles. If one doesn't fit, build on the Base UI primitive in the same style.
+- Check the Next.js, React and shadcn docs for a documented pattern before writing your own.
+- Run `bun run check`, `bun run typecheck` and `bun run test` before every commit.
+
+### Navigation
+
+- Next.js keeps recently visited pages mounted but hidden, along with their state. Close menus and reset forms in a `useLayoutEffect` cleanup.
+- When a link inside a menu or sheet is clicked, close it in `startTransition`, so it leaves together with the old page.
+- Add skeletons only where content waits on data, and match the size of what replaces them. Static pages and forms don't need one.
+- Check navigation on a phone and on desktop, with a slow connection, and with the browser's back button.
+
+### Look and copy
+
+- Design for phones first.
+- Use `secondary` buttons, not `outline`. Use `ghost` only for the desktop header links.
+- Keep hover changes instant, or use shadcn's defaults. Don't add custom fades.
+- Don't tighten letter spacing. Allo is already narrow.
+- Avoid divider lines, oversized gaps and text that leaves one word on its last line.
+- Keep copy short, and don't describe features that don't exist.
+- Show our own error messages, never the ones a provider returns.

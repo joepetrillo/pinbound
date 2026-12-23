@@ -25,7 +25,7 @@ export default function DashboardLayout({
       />
       <SidebarInset>
         <header className="sticky top-0 z-10 flex h-14 items-center border-b bg-background px-4">
-          <SidebarTrigger variant="secondary" />
+          <SidebarTrigger size="icon" variant="secondary" />
         </header>
         {children}
       </SidebarInset>

@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useLayoutEffect, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 
@@ -17,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { signIn } from "@/features/user/user-actions";
 import { SIGN_UP_PATH } from "@/features/user/user-routes";
-import { signInSchema } from "@/features/user/user-schemas";
+import { GENERIC_ERROR, signInSchema } from "@/features/user/user-schemas";
 import type { SignInValues } from "@/features/user/user-schemas";
 
 /** Clears itself when left, because Next.js keeps hidden pages and their state. */
@@ -43,9 +44,14 @@ export const SignInForm = () => {
     const next = new URLSearchParams(window.location.search).get("next");
 
     startTransition(async () => {
-      const { error } = await signIn(values, next);
+      try {
+        const { error } = await signIn(values, next);
 
-      setError("root", { message: error });
+        setError("root", { message: error });
+      } catch (error) {
+        unstable_rethrow(error);
+        setError("root", { message: GENERIC_ERROR });
+      }
     });
   };
 

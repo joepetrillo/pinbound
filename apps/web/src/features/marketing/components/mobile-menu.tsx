@@ -4,7 +4,8 @@ import { Dialog } from "@base-ui/react/dialog";
 import { Cancel01Icon, Menu01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
-import { startTransition, useState } from "react";
+import { usePathname } from "next/navigation";
+import { startTransition, useLayoutEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { MARKETING_LINKS } from "@/features/marketing/marketing-links";
@@ -14,9 +15,29 @@ interface MobileMenuProps {
   children: React.ReactNode;
 }
 
-/** Built on Dialog, because shadcn's Sheet always slides in over a backdrop. */
+/**
+ * Built on Dialog, because shadcn's Sheet always slides in over a backdrop.
+ *
+ * The menu closes together with the page change, so the old page never shows.
+ * Comparing pathnames covers the browser's back button. The layout effect closes
+ * it when Next.js hides the page, because hidden pages keep their state.
+ */
 export const MobileMenu = ({ children }: MobileMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+  const [menuPathname, setMenuPathname] = useState(pathname);
+
+  if (pathname !== menuPathname) {
+    setMenuPathname(pathname);
+    setIsOpen(false);
+  }
+
+  useLayoutEffect(
+    () => () => {
+      setIsOpen(false);
+    },
+    []
+  );
 
   const closeOnLinkClick = (event: React.MouseEvent) => {
     if (event.target instanceof Element && event.target.closest("a")) {

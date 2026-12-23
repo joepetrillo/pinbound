@@ -11,8 +11,7 @@ import { SIGN_IN_PATH } from "./user-routes";
  * The signed-in user, or null. The result is cached in the browser only.
  *
  * Checks for the cookie first, so signed-out visits never call Neon Auth.
- * Throws if Neon Auth is down, because treating that as signed out would bounce
- * people between the dashboard and the sign-in page.
+ * Throws if the check fails, so an outage is never cached as signed out.
  */
 export const getCurrentUser = async () => {
   "use cache: private";

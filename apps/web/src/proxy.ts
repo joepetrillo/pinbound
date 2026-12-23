@@ -2,7 +2,6 @@ import { NEON_AUTH_SESSION_COOKIE_NAME } from "@neon/auth/server";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { FOOTER_LINK_GROUPS } from "@/features/marketing/marketing-links";
 import {
   DASHBOARD_PATH,
   SIGN_IN_PATH,
@@ -11,12 +10,28 @@ import {
 } from "@/features/user/user-routes";
 import { auth } from "@/lib/auth";
 
+export const config = {
+  matcher: [
+    "/",
+    "/home",
+    "/features",
+    "/pricing",
+    "/blog",
+    "/contact",
+    "/how-it-works",
+    "/help",
+    "/changelog",
+    "/about",
+    "/privacy",
+    "/terms",
+    "/auth/:path*",
+    "/dashboard/:path*",
+  ],
+};
+
 const renewOrRequireSession = auth.middleware({
   loginUrl: SIGN_IN_PATH,
-  publicRoutes: [
-    "/home",
-    ...FOOTER_LINK_GROUPS.flatMap(({ links }) => links.map(({ href }) => href)),
-  ],
+  publicRoutes: config.matcher.filter((path) => !path.includes(":")),
 });
 
 const hasSession = async (request: NextRequest) => {
@@ -35,7 +50,8 @@ const hasSession = async (request: NextRequest) => {
  *   through, so they still reach their server action.
  * - `/dashboard/*` sends signed-out visitors to sign-in, with `?next=` set to
  *   the page they asked for.
- * - `/home` and the other marketing pages are open to everyone. They're matched so the session cookie gets renewed.
+ * - Marketing pages are open to everyone. They're in the matcher because only
+ *   the proxy can renew the session cookie while a page loads.
  */
 export const proxy = async (request: NextRequest) => {
   const { pathname, search, searchParams } = request.nextUrl;
@@ -70,23 +86,4 @@ export const proxy = async (request: NextRequest) => {
   }
 
   return response;
-};
-
-export const config = {
-  matcher: [
-    "/",
-    "/home",
-    "/features",
-    "/pricing",
-    "/blog",
-    "/contact",
-    "/how-it-works",
-    "/help",
-    "/changelog",
-    "/about",
-    "/privacy",
-    "/terms",
-    "/auth/:path*",
-    "/dashboard/:path*",
-  ],
 };
