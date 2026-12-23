@@ -2,7 +2,6 @@ import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
 import { SIGN_UP_PATH } from "@/features/user/user-routes";
-import { cn } from "@/lib/utils";
 
 export const LandingPage = () => (
   <section className="flex flex-1 flex-col items-center justify-center gap-6 py-16 text-center">
@@ -18,7 +17,7 @@ export const LandingPage = () => (
         Get started
       </Link>
       <Link
-        className={cn(buttonVariants({ size: "lg", variant: "outline" }))}
+        className={buttonVariants({ size: "lg", variant: "secondary" })}
         href="/contact"
       >
         Contact us

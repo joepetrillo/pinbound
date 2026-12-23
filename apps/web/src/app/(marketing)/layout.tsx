@@ -3,7 +3,6 @@ import { Suspense } from "react";
 
 import { Brand } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { buttonVariants } from "@/components/ui/button";
 import { MobileMenu } from "@/features/marketing/components/mobile-menu";
 import { MARKETING_LINKS } from "@/features/marketing/marketing-links";
 import {
@@ -23,7 +22,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
         <nav aria-label="Main" className="hidden md:flex">
           {MARKETING_LINKS.map(({ href, label }) => (
             <Link
-              className={buttonVariants({ variant: "ghost" })}
+              className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               href={href}
               key={href}
             >
@@ -31,7 +30,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
             </Link>
           ))}
         </nav>
-        <div className="hidden items-center justify-end gap-1 md:flex">
+        <div className="hidden items-center justify-end gap-2 md:flex">
           <Suspense fallback={<HeaderAccountLinksSkeleton />}>
             <HeaderAccountLinks />
           </Suspense>

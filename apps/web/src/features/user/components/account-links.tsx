@@ -8,7 +8,6 @@ import {
   SIGN_IN_PATH,
   SIGN_UP_PATH,
 } from "@/features/user/user-routes";
-import { cn } from "@/lib/utils";
 
 export const HeaderAccountLinks = async () => {
   const user = await getCurrentUser();
@@ -24,7 +23,7 @@ export const HeaderAccountLinks = async () => {
   return (
     <>
       <Link
-        className={buttonVariants({ variant: "ghost" })}
+        className={buttonVariants({ variant: "secondary" })}
         href={SIGN_IN_PATH}
       >
         Sign in
@@ -54,7 +53,7 @@ export const MobileMenuAccountLinks = async () => {
         Sign up
       </Link>
       <Link
-        className={cn(buttonVariants({ size: "lg", variant: "outline" }))}
+        className={buttonVariants({ size: "lg", variant: "secondary" })}
         href={SIGN_IN_PATH}
       >
         Sign in

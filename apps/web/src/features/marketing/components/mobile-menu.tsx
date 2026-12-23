@@ -27,7 +27,9 @@ export const MobileMenu = ({ children }: MobileMenuProps) => {
   return (
     <Dialog.Root onOpenChange={setIsOpen} open={isOpen}>
       <Dialog.Trigger
-        render={<Button aria-label="Open menu" size="icon" variant="ghost" />}
+        render={
+          <Button aria-label="Open menu" size="icon" variant="secondary" />
+        }
       >
         <HugeiconsIcon aria-hidden icon={Menu01Icon} strokeWidth={2} />
       </Dialog.Trigger>
@@ -40,7 +42,11 @@ export const MobileMenu = ({ children }: MobileMenuProps) => {
           <div className="flex h-13 shrink-0 items-center justify-end">
             <Dialog.Close
               render={
-                <Button aria-label="Close menu" size="icon" variant="ghost" />
+                <Button
+                  aria-label="Close menu"
+                  size="icon"
+                  variant="secondary"
+                />
               }
             >
               <HugeiconsIcon aria-hidden icon={Cancel01Icon} strokeWidth={2} />
