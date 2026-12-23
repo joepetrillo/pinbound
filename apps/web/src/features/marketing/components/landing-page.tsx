@@ -5,7 +5,7 @@ import { SIGN_UP_PATH } from "@/features/user/user-routes";
 
 export const LandingPage = () => (
   <section className="flex flex-1 flex-col items-center justify-center gap-6 py-16 text-center">
-    <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-balance md:text-5xl">
+    <h1 className="max-w-2xl text-4xl font-semibold text-balance md:text-5xl">
       The AI receptionist for golf pro shops
     </h1>
     <p className="max-w-md text-lg text-balance text-muted-foreground">
