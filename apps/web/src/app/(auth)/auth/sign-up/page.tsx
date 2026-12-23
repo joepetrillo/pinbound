@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 
 import {
   Card,
@@ -8,11 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  AuthForm,
-  AuthFormFooter,
-  AuthFormFooterFallback,
-} from "@/features/user/components/auth-form";
+import { SignUpForm } from "@/features/user/components/sign-up-form";
 
 export const metadata: Metadata = { title: "Sign up" };
 
@@ -26,11 +21,7 @@ export default function SignUpPage() {
         <CardDescription>Set up Pinbound for your pro shop.</CardDescription>
       </CardHeader>
       <CardContent>
-        <AuthForm mode="sign-up">
-          <Suspense fallback={<AuthFormFooterFallback mode="sign-up" />}>
-            <AuthFormFooter mode="sign-up" />
-          </Suspense>
-        </AuthForm>
+        <SignUpForm />
       </CardContent>
     </Card>
   );
