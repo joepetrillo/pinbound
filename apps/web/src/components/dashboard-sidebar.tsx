@@ -10,7 +10,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { startTransition, useLayoutEffect } from "react";
+import { startTransition, useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand";
@@ -40,12 +40,21 @@ const isActivePage = (pathname: string, href: string) =>
 
 /**
  * On phones the menu closes together with the page change, so the old page
- * never shows. The layout effect closes it when Next.js hides the dashboard,
- * because hidden pages keep their state.
+ * never shows. Comparing pathnames covers the browser's back button. The second
+ * layout effect closes it when Next.js hides the dashboard, because hidden pages
+ * keep their state.
  */
 export const DashboardSidebar = ({ userMenu }: { userMenu: ReactNode }) => {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
+  const menuPathname = useRef(pathname);
+
+  useLayoutEffect(() => {
+    if (menuPathname.current !== pathname) {
+      menuPathname.current = pathname;
+      setOpenMobile(false);
+    }
+  }, [pathname, setOpenMobile]);
 
   useLayoutEffect(
     () => () => {
