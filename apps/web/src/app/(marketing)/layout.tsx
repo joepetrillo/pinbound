@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { Brand } from "@/components/brand";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { MarketingFooter } from "@/features/marketing/components/marketing-footer";
 import { MobileMenu } from "@/features/marketing/components/mobile-menu";
 import { MARKETING_LINKS } from "@/features/marketing/marketing-links";
 import {
@@ -44,10 +44,7 @@ export default function MarketingLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
       <main className="flex flex-1 flex-col">{children}</main>
-      <footer className="flex flex-wrap items-center justify-between gap-4 border-t py-6 text-sm text-muted-foreground">
-        Pinbound is in development.
-        <ThemeToggle />
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

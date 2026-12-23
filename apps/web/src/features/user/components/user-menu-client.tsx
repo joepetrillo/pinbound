@@ -3,13 +3,14 @@
 import {
   Home01Icon,
   Logout01Icon,
+  PaintBoardIcon,
   UnfoldMoreIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { useTransition } from "react";
 
-import { ThemeSubmenu } from "@/components/theme-submenu";
+import { ThemeSwitchMenuGroup } from "@/components/theme-switch";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -67,11 +68,20 @@ export const UserMenuClient = ({ email, name }: UserMenuClientProps) => {
             <HugeiconsIcon aria-hidden icon={UnfoldMoreIcon} strokeWidth={2} />
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top">
-            <ThemeSubmenu />
             <DropdownMenuItem render={<Link href="/home" />}>
               <HugeiconsIcon aria-hidden icon={Home01Icon} strokeWidth={2} />
               Home page
             </DropdownMenuItem>
+            <div className="flex items-center gap-2.5 py-1 pr-1.5 pl-3 text-sm font-medium">
+              <HugeiconsIcon
+                aria-hidden
+                className="size-4"
+                icon={PaintBoardIcon}
+                strokeWidth={2}
+              />
+              <span className="flex-1">Theme</span>
+              <ThemeSwitchMenuGroup />
+            </div>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleSignOut}>
               <HugeiconsIcon aria-hidden icon={Logout01Icon} strokeWidth={2} />

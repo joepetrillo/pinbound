@@ -2,7 +2,7 @@ import { NEON_AUTH_SESSION_COOKIE_NAME } from "@neon/auth/server";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { MARKETING_LINKS } from "@/features/marketing/marketing-links";
+import { FOOTER_LINK_GROUPS } from "@/features/marketing/marketing-links";
 import {
   DASHBOARD_PATH,
   SIGN_IN_PATH,
@@ -13,7 +13,10 @@ import { auth } from "@/lib/auth";
 
 const renewOrRequireSession = auth.middleware({
   loginUrl: SIGN_IN_PATH,
-  publicRoutes: ["/home", ...MARKETING_LINKS.map(({ href }) => href)],
+  publicRoutes: [
+    "/home",
+    ...FOOTER_LINK_GROUPS.flatMap(({ links }) => links.map(({ href }) => href)),
+  ],
 });
 
 const hasSession = async (request: NextRequest) => {
@@ -77,6 +80,10 @@ export const config = {
     "/pricing",
     "/blog",
     "/contact",
+    "/help",
+    "/about",
+    "/privacy",
+    "/terms",
     "/auth/:path*",
     "/dashboard/:path*",
   ],
