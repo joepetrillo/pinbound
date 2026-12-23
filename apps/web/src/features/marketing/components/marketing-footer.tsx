@@ -17,7 +17,7 @@ export const MarketingFooter = () => (
     </div>
     <nav
       aria-label="Footer"
-      className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-16"
+      className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-10 lg:gap-x-16"
     >
       {FOOTER_LINK_GROUPS.map(({ links, title }) => (
         <div className="flex flex-col gap-1" key={title}>
@@ -26,7 +26,7 @@ export const MarketingFooter = () => (
             {links.map(({ href, label }) => (
               <li key={href}>
                 <Link
-                  className="inline-block py-1 transition-colors hover:text-muted-foreground"
+                  className="inline-block py-1 hover:text-muted-foreground"
                   href={href}
                 >
                   {label}

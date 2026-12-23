@@ -24,7 +24,7 @@ export const signIn = async (values: SignInValues, next: string | null) => {
     return {
       error:
         error.code === "invalid_credentials"
-          ? "That email and password don’t match. Try again."
+          ? "Wrong email or password."
           : (error.message ?? FALLBACK_ERROR),
     };
   }

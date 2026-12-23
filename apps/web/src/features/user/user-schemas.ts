@@ -16,7 +16,7 @@ export const signUpSchema = z.object({
     .string()
     .min(
       MIN_PASSWORD_LENGTH,
-      `Use at least ${MIN_PASSWORD_LENGTH} characters for your password.`
+      `Use at least ${MIN_PASSWORD_LENGTH} characters.`
     ),
 });
 

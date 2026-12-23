@@ -11,7 +11,6 @@ export const FOOTER_LINK_GROUPS = [
       { href: "/features", label: "Features" },
       { href: "/pricing", label: "Pricing" },
       { href: "/how-it-works", label: "How it works" },
-      { href: "/security", label: "Security" },
     ],
     title: "Product",
   },

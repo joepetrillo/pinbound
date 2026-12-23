@@ -9,8 +9,6 @@ export const ComingSoonPage = ({ description, title }: ComingSoonPageProps) => (
     <h1 className="text-4xl font-semibold tracking-tight md:text-5xl">
       {title}
     </h1>
-    <p className="max-w-xl text-lg text-pretty text-muted-foreground">
-      {description}
-    </p>
+    <p className="max-w-xl text-lg text-muted-foreground">{description}</p>
   </div>
 );

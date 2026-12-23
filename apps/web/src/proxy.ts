@@ -81,7 +81,6 @@ export const config = {
     "/blog",
     "/contact",
     "/how-it-works",
-    "/security",
     "/help",
     "/changelog",
     "/about",
