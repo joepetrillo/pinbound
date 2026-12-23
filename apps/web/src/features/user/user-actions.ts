@@ -4,14 +4,13 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 
-import { DASHBOARD_PATH, postSignInPathSchema } from "./user-routes";
 import { GENERIC_ERROR, signInSchema, signUpSchema } from "./user-schemas";
 import type { SignInValues, SignUpValues } from "./user-schemas";
 
 const ALREADY_REGISTERED_STATUS = 422;
 
-/** Signs in, then opens `next`. Returns only if it was rejected. */
-export const signIn = async (values: SignInValues, next: string | null) => {
+/** Returns the message to show, or null once signed in. */
+export const signIn = async (values: SignInValues) => {
   const parsed = signInSchema.safeParse(values);
 
   if (!parsed.success) {
@@ -29,10 +28,10 @@ export const signIn = async (values: SignInValues, next: string | null) => {
     };
   }
 
-  return redirect(postSignInPathSchema.parse(next));
+  return { error: null };
 };
 
-/** Creates an account, then opens the dashboard. Returns only if rejected. */
+/** Returns the message to show, or null once the account exists. */
 export const signUp = async (values: SignUpValues) => {
   const parsed = signUpSchema.safeParse(values);
 
@@ -51,7 +50,7 @@ export const signUp = async (values: SignUpValues) => {
     };
   }
 
-  return redirect(DASHBOARD_PATH);
+  return { error: null };
 };
 
 export const signOut = async () => {

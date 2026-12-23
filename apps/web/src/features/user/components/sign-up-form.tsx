@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { unstable_rethrow } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useLayoutEffect, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 
@@ -17,12 +17,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { signUp } from "@/features/user/user-actions";
-import { SIGN_IN_PATH } from "@/features/user/user-routes";
+import { DASHBOARD_PATH, SIGN_IN_PATH } from "@/features/user/user-routes";
 import { GENERIC_ERROR, signUpSchema } from "@/features/user/user-schemas";
 import type { SignUpValues } from "@/features/user/user-schemas";
 
 /** Clears itself when left, because Next.js keeps hidden pages and their state. */
 export const SignUpForm = () => {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<SignUpValues>({
@@ -45,9 +46,16 @@ export const SignUpForm = () => {
       try {
         const { error } = await signUp(values);
 
-        setError("root", { message: error });
-      } catch (error) {
-        unstable_rethrow(error);
+        if (error !== null) {
+          setError("root", { message: error });
+
+          return;
+        }
+
+        startTransition(() => {
+          router.push(DASHBOARD_PATH);
+        });
+      } catch {
         setError("root", { message: GENERIC_ERROR });
       }
     });

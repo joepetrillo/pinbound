@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { unstable_rethrow } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useLayoutEffect, useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 
@@ -17,12 +17,16 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { signIn } from "@/features/user/user-actions";
-import { SIGN_UP_PATH } from "@/features/user/user-routes";
+import {
+  SIGN_UP_PATH,
+  postSignInPathSchema,
+} from "@/features/user/user-routes";
 import { GENERIC_ERROR, signInSchema } from "@/features/user/user-schemas";
 import type { SignInValues } from "@/features/user/user-schemas";
 
 /** Clears itself when left, because Next.js keeps hidden pages and their state. */
 export const SignInForm = () => {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<SignInValues>({
@@ -45,11 +49,18 @@ export const SignInForm = () => {
 
     startTransition(async () => {
       try {
-        const { error } = await signIn(values, next);
+        const { error } = await signIn(values);
 
-        setError("root", { message: error });
-      } catch (error) {
-        unstable_rethrow(error);
+        if (error !== null) {
+          setError("root", { message: error });
+
+          return;
+        }
+
+        startTransition(() => {
+          router.push(postSignInPathSchema.parse(next));
+        });
+      } catch {
         setError("root", { message: GENERIC_ERROR });
       }
     });
