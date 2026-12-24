@@ -103,8 +103,18 @@ export const applyDemoOverrides = (
   return nextStatus;
 };
 
+const getTimeZone = (timezone: string) =>
+  timezone.trim().length > 0 ? timezone : "America/New_York";
+
+/** For example, "Saturday, July 4, 2026" where the club is. */
+export const formatLocalDate = (date: Date, timezone: string) =>
+  date.toLocaleDateString("en-US", {
+    dateStyle: "full",
+    timeZone: getTimeZone(timezone),
+  });
+
 const getLocalDayAndTime = (date: Date, timezone: string) => {
-  const timeZone = timezone.trim().length > 0 ? timezone : "America/New_York";
+  const timeZone = getTimeZone(timezone);
 
   const weekday = date
     .toLocaleDateString("en-US", { timeZone, weekday: "long" })

@@ -1,8 +1,8 @@
 # Pinbound
 
-Pinbound answers golf pro shop calls using a speech-to-text → language model → text-to-speech pipeline. The voice worker can answer questions from a course profile, offer a booking link, record a callback and request a staff transfer. It has no live tee sheet and cannot reserve a tee time.
+Pinbound answers golf pro shop calls using a speech-to-text → language model → text-to-speech pipeline. The voice worker can answer questions about a club and its courses, offer a booking link, record a callback and request a staff transfer. It has no live tee sheet and cannot reserve a tee time.
 
-**Current status** — The worker runs locally against LiveKit Cloud. The Next.js app has a landing page, staff accounts with email verification, club setup and a dashboard shell. Dashboard data, public browser calls, live telephone validation and production deployment are [planned milestones](docs/plan.md).
+**Current status** — The worker runs locally against LiveKit Cloud. The Next.js app has a landing page, staff accounts with email verification, club setup and a dashboard shell. Dashboard data, public browser calls, live telephone validation and production deployment are [next in the plan](docs/plan.md#6-path-to-the-first-mvp).
 
 ## Run locally
 
@@ -47,6 +47,16 @@ bun run dev:voice
 Bun runs `lk agent dev` from `apps/voice`. The CLI finds [src/main.ts](apps/voice/src/main.ts), launches Node.js, reloads changes and refreshes the [worker token](https://docs.livekit.io/reference/developer-tools/livekit-cli/auth/). Look for `registered worker` and open the Agent Console link printed for that development deployment. Registration verifies connectivity. A test call also exercises the database, model and audio providers.
 
 Try asking “Can I walk on Saturday morning?” Pinecrest allows weekend walking after 1 PM. Use fictional caller details. Demo calls and callbacks can write to Neon.
+
+## Where things live
+
+| Folder | What it does |
+| --- | --- |
+| [apps/voice](apps/voice/src) | The always-on worker that handles call audio with LiveKit |
+| [apps/web](apps/web/src) | The Next.js site, sign-in and staff dashboard |
+| [packages/agent](packages/agent/src) | The agent's decisions, prompt, tools and evaluations, with no audio code |
+| [packages/db](packages/db/src) | Tables, migrations, queries and demo data |
+| [packages/shared](packages/shared/src) | Types that the other folders share |
 
 ## How a turn works
 

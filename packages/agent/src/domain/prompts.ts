@@ -7,7 +7,11 @@ import type {
 } from "@pinbound/shared/types";
 
 import type { LiveCallState } from "../graphs/state.ts";
-import { applyDemoOverrides, formatTime12h } from "./hours-and-phone.ts";
+import {
+  applyDemoOverrides,
+  formatLocalDate,
+  formatTime12h,
+} from "./hours-and-phone.ts";
 
 const formatHoursSchedule = (hours: CourseHours) => {
   const lines: string[] = [];
@@ -121,6 +125,8 @@ export const buildVoiceSystemPrompt = (state: LiveCallState) => {
     return "You are Pinbound, a friendly golf pro shop voice receptionist. Politely let the caller know course details are temporarily unavailable and offer to take a callback message.";
   }
 
+  const now = state.nowIso === null ? new Date() : new Date(state.nowIso);
+
   const callerIdLine =
     state.callerPhone === null
       ? "No caller ID on file (browser call). You must ask for a 10-digit phone number before texting a link or logging a callback."
@@ -174,6 +180,7 @@ COURSE FAQS:
 ${formatFaqs(club)}
 
 CALL RUNTIME CONTEXT:
+- Today's Date: ${formatLocalDate(now, club.timezone)}
 - Channel: ${state.channel}
 - ${callerIdLine}
 - Current Pro Shop Open Status: ${state.shopOpen ? "OPEN" : "CLOSED"} — ${state.shopHoursSummary}

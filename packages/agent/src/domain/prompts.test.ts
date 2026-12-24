@@ -83,3 +83,12 @@ await it("names a club's only course when it has its own name", () => {
 
   assert.match(prompt, /COURSE AT THIS CLUB: North\n/u);
 });
+
+await it("gives today's date in the club's time zone", () => {
+  const prompt = buildVoiceSystemPrompt({
+    ...createState(createPinecrestFixture()),
+    nowIso: "2026-07-05T02:00:00.000Z",
+  });
+
+  assert.match(prompt, /Today's Date: Saturday, July 4, 2026/u);
+});
