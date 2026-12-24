@@ -152,21 +152,27 @@ export interface CourseFaqItem {
   answer: string;
 }
 
-export interface CourseContext {
+export interface CourseDetails {
   id: string;
-  slug: string;
+  name: string;
+  ratesText: string;
+  dailyStatus: DailyStatus;
+}
+
+/** One pro shop and its courses. Everything outside `courses` is shared. */
+export interface ClubContext {
+  id: string;
   isDemo: boolean;
   name: string;
   timezone: string;
   bookingUrl: string | null;
   greeting: string;
   hours: CourseHours;
-  ratesText: string;
   policiesText: string;
   publicPhone: string | null;
   pinboundPhone: string | null;
   transferPhone: string | null;
-  dailyStatus: DailyStatus;
+  courses: CourseDetails[];
   faqs: CourseFaqItem[];
 }
 

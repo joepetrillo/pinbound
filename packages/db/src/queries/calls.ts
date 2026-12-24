@@ -13,7 +13,7 @@ import { getDb } from "../client.ts";
 import { calls } from "../schema.ts";
 
 export const createActiveCall = async (input: {
-  courseId: string;
+  clubId: string;
   livekitRoomName: string;
   channel: CallChannel;
   callerPhone: string | null;

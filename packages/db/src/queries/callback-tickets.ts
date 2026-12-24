@@ -12,7 +12,7 @@ interface CallbackTicketDetails {
 }
 
 export const createCallbackTicket = async (
-  input: CallbackTicketDetails & { courseId: string; callId: string | null }
+  input: CallbackTicketDetails & { clubId: string; callId: string | null }
 ) => {
   const inserted = await getDb()
     .insert(callbackTickets)

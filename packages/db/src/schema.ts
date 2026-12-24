@@ -41,24 +41,21 @@ export const callbackCategory = pgEnum(
 
 export const callbackStatus = pgEnum("callback_status", CALLBACK_STATUSES);
 
-export const courses = pgTable(
-  "courses",
+/** A golf club: one pro shop and phone line for one or more courses. */
+export const clubs = pgTable(
+  "clubs",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    organizationId: text("organization_id").notNull().unique(),
-    slug: text("slug").notNull().unique(),
     isDemo: boolean("is_demo").default(false).notNull(),
     name: text("name").notNull(),
     timezone: text("timezone").default("America/New_York").notNull(),
     bookingUrl: text("booking_url"),
     greeting: text("greeting").notNull(),
     hours: jsonb("hours").$type<CourseHours>().notNull(),
-    ratesText: text("rates_text").default("").notNull(),
     policiesText: text("policies_text").default("").notNull(),
     publicPhone: text("public_phone"),
     pinboundPhone: text("pinbound_phone").unique(),
     transferPhone: text("transfer_phone"),
-    dailyStatus: jsonb("daily_status").$type<DailyStatus>().notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -67,16 +64,79 @@ export const courses = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index("courses_is_demo_idx").on(table.isDemo)]
+  (table) => [index("clubs_is_demo_idx").on(table.isDemo)]
+);
+
+/**
+ * Which account runs which club. An account has one club for now, so `userId`
+ * is the key. It's a Neon Auth user ID, with no foreign key because Neon owns
+ * that table.
+ */
+export const clubMembers = pgTable(
+  "club_members",
+  {
+    userId: uuid("user_id").primaryKey(),
+    clubId: uuid("club_id")
+      .notNull()
+      .references(() => clubs.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("club_members_club_id_idx").on(table.clubId)]
+);
+
+const unusedColumnsToDropNext = {
+  organizationId: text("organization_id"),
+  slug: text("slug").unique(),
+  isDemo: boolean("is_demo").default(false).notNull(),
+  timezone: text("timezone").default("America/New_York").notNull(),
+  bookingUrl: text("booking_url"),
+  greeting: text("greeting"),
+  hours: jsonb("hours").$type<CourseHours>(),
+  policiesText: text("policies_text").default("").notNull(),
+  publicPhone: text("public_phone"),
+  pinboundPhone: text("pinbound_phone").unique(),
+  transferPhone: text("transfer_phone"),
+};
+
+export const courses = pgTable(
+  "courses",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    clubId: uuid("club_id")
+      .notNull()
+      .references(() => clubs.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    ratesText: text("rates_text").default("").notNull(),
+    dailyStatus: jsonb("daily_status").$type<DailyStatus>().notNull(),
+    sortOrder: integer("sort_order").default(0).notNull(),
+    ...unusedColumnsToDropNext,
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index("courses_club_id_idx").on(table.clubId),
+    index("courses_is_demo_idx").on(table.isDemo),
+  ]
 );
 
 export const courseFaqs = pgTable(
   "course_faqs",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    courseId: uuid("course_id")
+    clubId: uuid("club_id")
       .notNull()
-      .references(() => courses.id, { onDelete: "cascade" }),
+      .references(() => clubs.id, { onDelete: "cascade" }),
+    /** Replaced by `clubId`. Unused, and dropped in the next migration. */
+    courseId: uuid("course_id").references(() => courses.id, {
+      onDelete: "cascade",
+    }),
     question: text("question").notNull(),
     answer: text("answer").notNull(),
     sortOrder: integer("sort_order").default(0).notNull(),
@@ -88,16 +148,20 @@ export const courseFaqs = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index("course_faqs_course_id_idx").on(table.courseId)]
+  (table) => [index("course_faqs_club_id_idx").on(table.clubId)]
 );
 
 export const calls = pgTable(
   "calls",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    courseId: uuid("course_id")
+    clubId: uuid("club_id")
       .notNull()
-      .references(() => courses.id, { onDelete: "cascade" }),
+      .references(() => clubs.id, { onDelete: "cascade" }),
+    /** Replaced by `clubId`. Unused, and dropped in the next migration. */
+    courseId: uuid("course_id").references(() => courses.id, {
+      onDelete: "cascade",
+    }),
     livekitRoomName: text("livekit_room_name").notNull().unique(),
     channel: callChannel("channel").notNull(),
     callerPhone: text("caller_phone"),
@@ -137,7 +201,7 @@ export const calls = pgTable(
       .notNull(),
   },
   (table) => [
-    index("calls_course_started_idx").on(table.courseId, table.startedAt),
+    index("calls_club_started_idx").on(table.clubId, table.startedAt),
     index("calls_status_idx").on(table.status),
   ]
 );
@@ -146,9 +210,13 @@ export const callbackTickets = pgTable(
   "callback_tickets",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    courseId: uuid("course_id")
+    clubId: uuid("club_id")
       .notNull()
-      .references(() => courses.id, { onDelete: "cascade" }),
+      .references(() => clubs.id, { onDelete: "cascade" }),
+    /** Replaced by `clubId`. Unused, and dropped in the next migration. */
+    courseId: uuid("course_id").references(() => courses.id, {
+      onDelete: "cascade",
+    }),
     callId: uuid("call_id").references(() => calls.id, {
       onDelete: "set null",
     }),
@@ -163,13 +231,14 @@ export const callbackTickets = pgTable(
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
   },
   (table) => [
-    index("callback_tickets_course_status_idx").on(
-      table.courseId,
-      table.status
-    ),
+    index("callback_tickets_club_status_idx").on(table.clubId, table.status),
     index("callback_tickets_call_id_idx").on(table.callId),
   ]
 );
+
+export type Club = typeof clubs.$inferSelect;
+
+export type NewClub = typeof clubs.$inferInsert;
 
 export type Course = typeof courses.$inferSelect;
 

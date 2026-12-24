@@ -125,7 +125,7 @@ const getLocalDayAndTime = (date: Date, timezone: string) => {
 export const isShopOpenNow = (
   hours: CourseHours,
   timezone: string,
-  dailyStatus: DailyStatus,
+  hasOpenCourse: boolean,
   demoOverrides: DemoOverrides,
   now: Date
 ) => {
@@ -143,7 +143,7 @@ export const isShopOpenNow = (
     } satisfies ShopOpenResult;
   }
 
-  if (!dailyStatus.isOpen) {
+  if (!hasOpenCourse) {
     return {
       dayOfWeek,
       localTime24h,

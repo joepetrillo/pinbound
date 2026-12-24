@@ -123,9 +123,7 @@ const PINECREST_FAQS = [
   },
 ] as const;
 
-export const PINECREST_DEMO_COURSE = {
-  organizationId: "demo-pinecrest-golf-club",
-  slug: "pinecrest-golf-club",
+export const PINECREST_DEMO_CLUB = {
   name: "Pinecrest Golf Club",
   timezone: "America/New_York",
   bookingUrl: "https://pinecrestgolf.example.com/tee-times",

@@ -1,70 +1,66 @@
+import { randomUUID } from "node:crypto";
 import { stdout } from "node:process";
 
+import { createDefaultDailyStatus } from "@pinbound/shared/types";
 import { eq } from "drizzle-orm";
 
 import { getDb } from "./client.ts";
-import { PINECREST_DEMO_COURSE } from "./demo-course-data.ts";
-import { callbackTickets, calls, courseFaqs, courses } from "./schema.ts";
+import { PINECREST_DEMO_CLUB } from "./demo-club-data.ts";
+import {
+  callbackTickets,
+  calls,
+  clubs,
+  courseFaqs,
+  courses,
+} from "./schema.ts";
 
 const seed = async () => {
   const db = getDb();
 
   const existing = await db
-    .select()
-    .from(courses)
-    .where(eq(courses.slug, PINECREST_DEMO_COURSE.slug))
+    .select({ id: clubs.id })
+    .from(clubs)
+    .where(eq(clubs.isDemo, true))
     .limit(1);
 
-  let courseId: string;
-  const existingCourse = existing.at(0);
+  const existingClub = existing.at(0);
 
-  const coursePayload = {
-    bookingUrl: PINECREST_DEMO_COURSE.bookingUrl,
-    dailyStatus: {
-      aerification: false,
-      cartPathOnly: false,
-      customNote: PINECREST_DEMO_COURSE.defaultDailyNote,
-      frostDelay: false,
-      isOpen: true,
-      updatedAt: new Date().toISOString(),
-    },
-    greeting: PINECREST_DEMO_COURSE.greeting,
-    hours: PINECREST_DEMO_COURSE.hours,
+  const clubValues = {
+    bookingUrl: PINECREST_DEMO_CLUB.bookingUrl,
+    greeting: PINECREST_DEMO_CLUB.greeting,
+    hours: PINECREST_DEMO_CLUB.hours,
     isDemo: true,
-    name: PINECREST_DEMO_COURSE.name,
-    policiesText: PINECREST_DEMO_COURSE.policiesText,
-    publicPhone: PINECREST_DEMO_COURSE.publicPhone,
-    ratesText: PINECREST_DEMO_COURSE.ratesText,
-    timezone: PINECREST_DEMO_COURSE.timezone,
+    name: PINECREST_DEMO_CLUB.name,
+    policiesText: PINECREST_DEMO_CLUB.policiesText,
+    publicPhone: PINECREST_DEMO_CLUB.publicPhone,
+    timezone: PINECREST_DEMO_CLUB.timezone,
   };
 
-  if (existingCourse === undefined) {
-    const inserted = await db
-      .insert(courses)
-      .values({
-        ...coursePayload,
-        organizationId: PINECREST_DEMO_COURSE.organizationId,
-        slug: PINECREST_DEMO_COURSE.slug,
-      })
-      .returning({ id: courses.id });
+  const courseValues = {
+    name: PINECREST_DEMO_CLUB.name,
+    dailyStatus: {
+      ...createDefaultDailyStatus(),
+      customNote: PINECREST_DEMO_CLUB.defaultDailyNote,
+    },
+    ratesText: PINECREST_DEMO_CLUB.ratesText,
+  };
 
-    const insertedCourse = inserted.at(0);
+  const clubId = existingClub?.id ?? randomUUID();
 
-    if (insertedCourse === undefined) {
-      throw new Error("Failed to insert demo course");
-    }
-
-    courseId = insertedCourse.id;
-  } else {
-    courseId = existingCourse.id;
-    await db.update(courses).set(coursePayload).where(eq(courses.id, courseId));
-
-    await db.delete(courseFaqs).where(eq(courseFaqs.courseId, courseId));
-  }
+  await (existingClub === undefined
+    ? db.batch([
+        db.insert(clubs).values({ ...clubValues, id: clubId }),
+        db.insert(courses).values({ ...courseValues, clubId }),
+      ])
+    : db.batch([
+        db.update(clubs).set(clubValues).where(eq(clubs.id, clubId)),
+        db.update(courses).set(courseValues).where(eq(courses.clubId, clubId)),
+        db.delete(courseFaqs).where(eq(courseFaqs.clubId, clubId)),
+      ]));
 
   await db.insert(courseFaqs).values(
-    PINECREST_DEMO_COURSE.faqs.map((faq, index) => ({
-      courseId,
+    PINECREST_DEMO_CLUB.faqs.map((faq, index) => ({
+      clubId,
       answer: faq.answer,
       question: faq.question,
       sortOrder: index,
@@ -74,7 +70,7 @@ const seed = async () => {
   const existingCalls = await db
     .select({ id: calls.id })
     .from(calls)
-    .where(eq(calls.courseId, courseId))
+    .where(eq(calls.clubId, clubId))
     .limit(1);
 
   if (existingCalls.length === 0) {
@@ -86,7 +82,7 @@ const seed = async () => {
       .insert(calls)
       .values([
         {
-          courseId,
+          clubId,
           livekitRoomName: "seed-pinecrest-call-01",
           channel: "phone",
           callerPhone: "+14345550142",
@@ -142,7 +138,7 @@ const seed = async () => {
           knowledgeGaps: [],
         },
         {
-          courseId,
+          clubId,
           livekitRoomName: "seed-pinecrest-call-02",
           channel: "phone",
           callerPhone: "+14345550188",
@@ -204,7 +200,7 @@ const seed = async () => {
       const insertedTickets = await db
         .insert(callbackTickets)
         .values({
-          courseId,
+          clubId,
           callId: lostCallId,
           callerName: "Jordan Miller",
           callerPhone: "+14345550188",
@@ -235,7 +231,7 @@ const seed = async () => {
   }
 
   stdout.write(
-    `Seeded ${PINECREST_DEMO_COURSE.name} (${courseId}) with ${PINECREST_DEMO_COURSE.faqs.length} FAQs.\n`
+    `Seeded ${PINECREST_DEMO_CLUB.name} (${clubId}) with ${PINECREST_DEMO_CLUB.faqs.length} FAQs.\n`
   );
 };
 

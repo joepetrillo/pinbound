@@ -4,7 +4,7 @@ import type {
   CallActions,
   CallChannel,
   CallbackCategory,
-  CourseContext,
+  ClubContext,
   DemoOverrides,
   SmsPreview,
 } from "@pinbound/shared/types";
@@ -23,7 +23,7 @@ export type GuardDecision =
       reason: string;
       phoneNumber: string;
       bookingUrl: string;
-      courseName: string;
+      clubName: string;
     }
   | {
       toolCallId: string;
@@ -70,11 +70,11 @@ export const LiveCallStateAnnotation = Annotation.Root({
     default: () => "web_demo",
     reducer: replaceValue,
   }),
-  courseContext: Annotation<CourseContext | null>({
+  clubContext: Annotation<ClubContext | null>({
     default: () => null,
     reducer: replaceValue,
   }),
-  courseId: Annotation<string>({
+  clubId: Annotation<string>({
     default: () => "",
     reducer: replaceValue,
   }),

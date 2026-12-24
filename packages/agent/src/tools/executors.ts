@@ -31,8 +31,8 @@ const executeSmsDecision = async (
   decision: SmsGuardDecision,
   state: LiveCallState
 ) => {
-  const { bookingUrl, courseName, phoneNumber: to } = decision;
-  const body = `${courseName}: Book your tee time online anytime here: ${bookingUrl}`;
+  const { bookingUrl, clubName, phoneNumber: to } = decision;
+  const body = `${clubName}: Book your tee time online anytime here: ${bookingUrl}`;
   const sentAt = new Date().toISOString();
 
   if (decision.status === "simulated") {
@@ -70,7 +70,7 @@ const executeSmsDecision = async (
   const twilioResult = await sendTwilioSms({
     body,
     to,
-    from: state.courseContext?.pinboundPhone ?? undefined,
+    from: state.clubContext?.pinboundPhone ?? undefined,
   });
 
   if (!twilioResult.ok) {
@@ -136,7 +136,7 @@ const executeCallbackDecision = async (
   let ticketId = existingTicketId ?? "eval-callback-ticket";
   let updatedExisting = false;
 
-  if (persistCallbacks && state.courseId.length > 0) {
+  if (persistCallbacks && state.clubId.length > 0) {
     if (
       existingTicketId !== undefined &&
       existingTicketId.length > 0 &&
@@ -157,7 +157,7 @@ const executeCallbackDecision = async (
         category,
         notes,
         callId: state.callId,
-        courseId: state.courseId,
+        clubId: state.clubId,
       });
 
       ticketId = createdId ?? ticketId;
