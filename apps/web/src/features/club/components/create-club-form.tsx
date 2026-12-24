@@ -103,7 +103,9 @@ export const CreateClubForm = () => {
         />
         <FieldSet>
           <FieldLegend variant="label">Courses</FieldLegend>
-          <FieldDescription>Only have one? Leave this blank.</FieldDescription>
+          <FieldDescription>
+            Only have one? You can use your club’s name.
+          </FieldDescription>
           <div className="flex flex-col gap-3">
             {fields.map(({ id }, index) => (
               <Controller

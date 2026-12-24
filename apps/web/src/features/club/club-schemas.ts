@@ -19,7 +19,7 @@ const isKnownTimezone = (timezone: string) => {
 
 export const createClubSchema = z.object({
   courses: z
-    .array(z.object({ name: nameSchema }))
+    .array(z.object({ name: nameSchema.min(1, "Enter the course’s name.") }))
     .min(1)
     .max(MAX_COURSES)
     .superRefine((courses, context) => {
@@ -44,15 +44,3 @@ export const createClubSchema = z.object({
 });
 
 export type CreateClubValues = z.infer<typeof createClubSchema>;
-
-/** Blank rows are skipped. With none left, the club's one course takes its name. */
-export const getCourseNames = ({
-  courses,
-  name,
-}: Pick<CreateClubValues, "courses" | "name">) => {
-  const names = courses.flatMap((course) =>
-    course.name.length > 0 ? [course.name] : []
-  );
-
-  return names.length === 0 ? [name] : names;
-};

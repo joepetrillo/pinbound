@@ -7,7 +7,7 @@ import { requireUser } from "@/features/user/user-queries";
 import { DASHBOARD_PATH } from "@/features/user/user-routes";
 import { GENERIC_ERROR } from "@/features/user/user-schemas";
 
-import { createClubSchema, getCourseNames } from "./club-schemas";
+import { createClubSchema } from "./club-schemas";
 import type { CreateClubValues } from "./club-schemas";
 
 /** Opens the dashboard once the club exists, or returns the message to show. */
@@ -19,8 +19,8 @@ export const createClub = async (values: CreateClubValues) => {
     return { error: GENERIC_ERROR };
   }
 
-  const { name, timezone } = parsed.data;
-  const courseNames = getCourseNames(parsed.data);
+  const { courses, name, timezone } = parsed.data;
+  const courseNames = courses.map((course) => course.name);
 
   try {
     await createClubForUser({

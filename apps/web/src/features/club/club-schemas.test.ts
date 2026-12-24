@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 
-import { createClubSchema, getCourseNames } from "./club-schemas.ts";
+import { createClubSchema } from "./club-schemas.ts";
 
 const createValues = (courseNames: string[]) => ({
   courses: courseNames.map((name) => ({ name })),
@@ -9,21 +9,24 @@ const createValues = (courseNames: string[]) => ({
   timezone: "America/New_York",
 });
 
-void it("keeps every course the club named, without blank rows", () => {
-  const values = createClubSchema.parse(createValues([" North ", "", "South"]));
+void it("accepts a club with one or more named courses", () => {
+  const values = createClubSchema.parse(createValues([" North ", "South"]));
 
-  assert.deepEqual(getCourseNames(values), ["North", "South"]);
+  assert.deepEqual(values.courses, [{ name: "North" }, { name: "South" }]);
 });
 
-void it("names the course after the club when none is given", () => {
-  const values = createClubSchema.parse(createValues([""]));
+void it("points at the course that was left blank", () => {
+  const { error } = createClubSchema.safeParse(createValues(["North", " "]));
 
-  assert.deepEqual(getCourseNames(values), ["Two Pines Golf Club"]);
+  assert.deepEqual(
+    error?.issues.map(({ path }) => path),
+    [["courses", 1, "name"]]
+  );
 });
 
 void it("rejects the same course twice and unknown time zones", () => {
   const repeated = createValues(["North", "north"]);
-  const lost = { ...createValues([""]), timezone: "Mars/Olympus" };
+  const lost = { ...createValues(["North"]), timezone: "Mars/Olympus" };
 
   assert.equal(createClubSchema.safeParse(repeated).success, false);
   assert.equal(createClubSchema.safeParse(lost).success, false);
