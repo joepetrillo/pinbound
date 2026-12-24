@@ -1,40 +1,90 @@
 "use client";
 
-import { Moon02Icon, Sun03Icon } from "@hugeicons/core-free-icons";
+import { Menu } from "@base-ui/react/menu";
+import { Radio } from "@base-ui/react/radio";
+import { RadioGroup } from "@base-ui/react/radio-group";
+import {
+  ComputerIcon,
+  Moon02Icon,
+  Sun03Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTheme } from "@wrksz/themes/client";
+import type { ThemeSelection } from "@wrksz/themes/client";
 
-import { Button } from "@/components/ui/button";
+const THEME_OPTIONS = [
+  { icon: ComputerIcon, label: "System", value: "system" },
+  { icon: Sun03Icon, label: "Light", value: "light" },
+  { icon: Moon02Icon, label: "Dark", value: "dark" },
+] as const;
 
-const ICON_STROKE_WIDTH = 2;
+const TRACK_CLASS_NAME = "flex w-fit rounded-full bg-muted p-0.5";
+
+const OPTION_CLASS_NAME =
+  "flex h-7 w-9 cursor-default items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30 data-checked:bg-background data-checked:text-foreground data-checked:shadow-sm dark:data-checked:bg-input";
+
+const useThemeProps = () => {
+  const { setTheme, theme } = useTheme();
+
+  return {
+    onValueChange: (value: ThemeSelection | null) => {
+      if (value !== null) {
+        setTheme(value);
+      }
+    },
+    value: theme ?? null,
+  };
+};
 
 export const ThemeSwitch = () => {
-  const { resolvedTheme, setTheme, forcedTheme } = useTheme();
-
-  const handleClick = () => {
-    setTheme(resolvedTheme === "dark" ? "light" : "dark");
-  };
+  const themeProps = useThemeProps();
 
   return (
-    <Button
-      aria-label="Toggle theme"
-      disabled={forcedTheme !== undefined}
-      onClick={handleClick}
-      size="icon"
-      variant="ghost"
+    <RadioGroup aria-label="Theme" className={TRACK_CLASS_NAME} {...themeProps}>
+      {THEME_OPTIONS.map(({ icon, label, value }) => (
+        <Radio.Root
+          aria-label={label}
+          className={OPTION_CLASS_NAME}
+          key={value}
+          value={value}
+        >
+          <HugeiconsIcon
+            aria-hidden
+            className="size-4"
+            icon={icon}
+            strokeWidth={2}
+          />
+        </Radio.Root>
+      ))}
+    </RadioGroup>
+  );
+};
+
+/** The same switch built from menu items, so arrow keys reach it in a menu. */
+export const ThemeSwitchMenuGroup = () => {
+  const themeProps = useThemeProps();
+
+  return (
+    <Menu.RadioGroup
+      aria-label="Theme"
+      className={TRACK_CLASS_NAME}
+      {...themeProps}
     >
-      <HugeiconsIcon
-        aria-hidden
-        className="size-6 dark:hidden"
-        icon={Sun03Icon}
-        strokeWidth={ICON_STROKE_WIDTH}
-      />
-      <HugeiconsIcon
-        aria-hidden
-        className="hidden size-6 dark:block"
-        icon={Moon02Icon}
-        strokeWidth={ICON_STROKE_WIDTH}
-      />
-    </Button>
+      {THEME_OPTIONS.map(({ icon, label, value }) => (
+        <Menu.RadioItem
+          aria-label={label}
+          className={OPTION_CLASS_NAME}
+          key={value}
+          value={value}
+        >
+          <HugeiconsIcon
+            aria-hidden
+            className="size-4"
+            icon={icon}
+            strokeWidth={2}
+          />
+        </Menu.RadioItem>
+      ))}
+    </Menu.RadioGroup>
   );
 };

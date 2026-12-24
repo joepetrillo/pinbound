@@ -28,6 +28,7 @@ export default defineConfig({
     ...core.ignorePatterns,
     ".agents/**/*",
     "apps/web/src/components/ui/**/*",
+    "apps/web/src/hooks/use-mobile.ts",
     "**/.next/**/*",
     "**/dist/**/*",
   ],

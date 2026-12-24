@@ -26,7 +26,7 @@
     "db:seed": "bun --filter @pinbound/db db:seed",
     "checkpointer:setup": "bun --filter @pinbound/agent checkpointer:setup",
     "eval": "bun --filter @pinbound/agent eval",
-    "test": "bun --filter @pinbound/agent test",
+    "test": "bun --filter '*' test",
     "typecheck": "bun --filter '*' typecheck",
     "check": "ultracite check",
     "fix": "ultracite fix"
