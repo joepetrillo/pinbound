@@ -1,28 +1,45 @@
+import {
+  CALLBACK_CATEGORIES,
+  CALLBACK_STATUSES,
+  CALL_CHANNELS,
+  CALL_INTENTS,
+  CALL_SENTIMENTS,
+  CALL_STATUSES,
+} from "@pinbound/shared/types";
 import type {
   CallActions,
-  CallChannel,
-  CallIntent,
-  CallSentiment,
-  CallStatus,
-  CallbackCategory,
-  CallbackStatus,
   CourseHours,
   DailyStatus,
   KnowledgeGap,
   LatencyMetrics,
   TranscriptTurn,
 } from "@pinbound/shared/types";
-import { relations } from "drizzle-orm";
 import {
   boolean,
   index,
   integer,
   jsonb,
+  pgEnum,
   pgTable,
   text,
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+
+export const callChannel = pgEnum("call_channel", CALL_CHANNELS);
+
+export const callStatus = pgEnum("call_status", CALL_STATUSES);
+
+export const callIntent = pgEnum("call_intent", CALL_INTENTS);
+
+export const callSentiment = pgEnum("call_sentiment", CALL_SENTIMENTS);
+
+export const callbackCategory = pgEnum(
+  "callback_category",
+  CALLBACK_CATEGORIES
+);
+
+export const callbackStatus = pgEnum("callback_status", CALLBACK_STATUSES);
 
 export const courses = pgTable(
   "courses",
@@ -47,12 +64,10 @@ export const courses = pgTable(
       .notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .defaultNow()
+      .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [
-    index("courses_is_demo_idx").on(table.isDemo),
-    index("courses_pinbound_phone_idx").on(table.pinboundPhone),
-  ]
+  (table) => [index("courses_is_demo_idx").on(table.isDemo)]
 );
 
 export const courseFaqs = pgTable(
@@ -70,6 +85,7 @@ export const courseFaqs = pgTable(
       .notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .defaultNow()
+      .$onUpdate(() => new Date())
       .notNull(),
   },
   (table) => [index("course_faqs_course_id_idx").on(table.courseId)]
@@ -83,9 +99,9 @@ export const calls = pgTable(
       .notNull()
       .references(() => courses.id, { onDelete: "cascade" }),
     livekitRoomName: text("livekit_room_name").notNull().unique(),
-    channel: text("channel").$type<CallChannel>().notNull(),
+    channel: callChannel("channel").notNull(),
     callerPhone: text("caller_phone"),
-    status: text("status").$type<CallStatus>().default("active").notNull(),
+    status: callStatus("status").default("active").notNull(),
     startedAt: timestamp("started_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -96,8 +112,8 @@ export const calls = pgTable(
       .default([])
       .notNull(),
     summary: text("summary"),
-    primaryIntent: text("primary_intent").$type<CallIntent>(),
-    sentiment: text("sentiment").$type<CallSentiment>(),
+    primaryIntent: callIntent("primary_intent"),
+    sentiment: callSentiment("sentiment"),
     actionsTaken: jsonb("actions_taken")
       .$type<CallActions>()
       .default({
@@ -138,9 +154,9 @@ export const callbackTickets = pgTable(
     }),
     callerName: text("caller_name").notNull(),
     callerPhone: text("caller_phone").notNull(),
-    category: text("category").$type<CallbackCategory>().notNull(),
+    category: callbackCategory("category").notNull(),
     notes: text("notes").notNull(),
-    status: text("status").$type<CallbackStatus>().default("open").notNull(),
+    status: callbackStatus("status").default("open").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -151,42 +167,8 @@ export const callbackTickets = pgTable(
       table.courseId,
       table.status
     ),
+    index("callback_tickets_call_id_idx").on(table.callId),
   ]
-);
-
-export const coursesRelations = relations(courses, ({ many }) => ({
-  faqs: many(courseFaqs),
-  calls: many(calls),
-  callbackTickets: many(callbackTickets),
-}));
-
-export const courseFaqsRelations = relations(courseFaqs, ({ one }) => ({
-  course: one(courses, {
-    fields: [courseFaqs.courseId],
-    references: [courses.id],
-  }),
-}));
-
-export const callsRelations = relations(calls, ({ one, many }) => ({
-  course: one(courses, {
-    fields: [calls.courseId],
-    references: [courses.id],
-  }),
-  callbackTickets: many(callbackTickets),
-}));
-
-export const callbackTicketsRelations = relations(
-  callbackTickets,
-  ({ one }) => ({
-    course: one(courses, {
-      fields: [callbackTickets.courseId],
-      references: [courses.id],
-    }),
-    call: one(calls, {
-      fields: [callbackTickets.callId],
-      references: [calls.id],
-    }),
-  })
 );
 
 export type Course = typeof courses.$inferSelect;

@@ -1,25 +1,19 @@
 import type { CourseContext } from "@pinbound/shared/types";
-import { asc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { getDb } from "../client.ts";
-import { courseFaqs, courses } from "../schema.ts";
+import { courses } from "../schema.ts";
 
 export const loadCourseContextById = async (courseId: string) => {
-  const db = getDb();
-
-  const [courseRows, faqRows] = await Promise.all([
-    db.select().from(courses).where(eq(courses.id, courseId)).limit(1),
-    db
-      .select({
-        answer: courseFaqs.answer,
-        question: courseFaqs.question,
-      })
-      .from(courseFaqs)
-      .where(eq(courseFaqs.courseId, courseId))
-      .orderBy(asc(courseFaqs.sortOrder)),
-  ]);
-
-  const course = courseRows.at(0);
+  const course = await getDb().query.courses.findFirst({
+    where: { id: courseId },
+    with: {
+      faqs: {
+        columns: { answer: true, question: true },
+        orderBy: { sortOrder: "asc" },
+      },
+    },
+  });
 
   if (course === undefined) {
     return null;
@@ -28,7 +22,7 @@ export const loadCourseContextById = async (courseId: string) => {
   return {
     bookingUrl: course.bookingUrl,
     dailyStatus: course.dailyStatus,
-    faqs: faqRows,
+    faqs: course.faqs,
     greeting: course.greeting,
     hours: course.hours,
     id: course.id,

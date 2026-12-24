@@ -83,7 +83,7 @@ Each Neon branch has its own users and Auth URL. Vercel production uses the Neon
 
 ## Database changes
 
-The schema lives in [schema.ts](packages/db/src/schema.ts), and every change to it ships as a migration in [packages/db/drizzle](packages/db/drizzle).
+The database code uses the [Drizzle v1 release candidate](https://orm.drizzle.team/docs/upgrade-v1). Tables live in [schema.ts](packages/db/src/schema.ts) and the links between them in [relations.ts](packages/db/src/relations.ts). Every change to a table ships as a migration folder in [packages/db/drizzle](packages/db/drizzle), holding its SQL and a snapshot of the schema. Keep both files, and don't rename the folder.
 
 1. Edit `schema.ts`, then run `bun run db:generate` and read the SQL it writes.
 2. Run `bun run db:migrate` to apply it to the database in your `.env`. Check that `.env` points at the Neon `dev` branch.
@@ -92,6 +92,8 @@ The schema lives in [schema.ts](packages/db/src/schema.ts), and every change to 
 Vercel applies new migrations at the start of each build. Previews change the shared `dev` database, and merging to `main` changes production. If a migration fails, the build stops and the site stays on its last version.
 
 The old version keeps serving while a build runs, so a migration must work with the code already live. Add columns and tables first, and remove old ones in a later PR once nothing uses them. After a migration has run on a shared database, don't edit it. Write a new one.
+
+Neon Auth creates and updates the `neon_auth` tables itself, and LangGraph owns the `checkpoint` tables. Don't add either to `schema.ts`.
 
 ## Development conventions
 
@@ -104,6 +106,7 @@ Shared versions live in the root [Bun catalog](https://bun.com/docs/pm/catalogs)
 | `bun run test` | Run the unit tests, which need no keys or network |
 | `bun run build` / `bun run start` | Build or serve the Next.js production app |
 | `bun run db:generate` / `bun run db:migrate` | Write a migration from schema changes or apply new ones |
+| `bun run db:check` | Check the migration history for conflicts |
 | `bun run db:studio` | Inspect the configured database |
 | `bun run eval` | Run the 26 text scenarios against LangSmith and the configured model |
 

@@ -10,7 +10,7 @@
     "catalog": {
       "@langchain/core": "^1.5.6",
       "@types/node": "^24.19.5",
-      "drizzle-orm": "^0.45.4",
+      "drizzle-orm": "1.0.0-rc.6",
       "typescript": "^5",
       "zod": "^4.6.7"
     }
@@ -21,6 +21,7 @@
     "build": "bun --filter @pinbound/web build",
     "start": "bun --filter @pinbound/web start",
     "db:migrate": "bun --filter @pinbound/db db:migrate",
+    "db:check": "bun --filter @pinbound/db db:check",
     "db:generate": "bun --filter @pinbound/db db:generate",
     "db:studio": "bun --filter @pinbound/db db:studio",
     "db:seed": "bun --filter @pinbound/db db:seed",

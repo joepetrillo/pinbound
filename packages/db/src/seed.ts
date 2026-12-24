@@ -57,13 +57,7 @@ const seed = async () => {
     courseId = insertedCourse.id;
   } else {
     courseId = existingCourse.id;
-    await db
-      .update(courses)
-      .set({
-        ...coursePayload,
-        updatedAt: new Date(),
-      })
-      .where(eq(courses.id, courseId));
+    await db.update(courses).set(coursePayload).where(eq(courses.id, courseId));
 
     await db.delete(courseFaqs).where(eq(courseFaqs.courseId, courseId));
   }
