@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { stdout } from "node:process";
 
 import { createDefaultDailyStatus } from "@pinbound/shared/types";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 import { getDb } from "./client.ts";
 import { PINECREST_DEMO_CLUB } from "./demo-club-data.ts";
@@ -47,6 +47,13 @@ const seed = async () => {
 
   const clubId = existingClub?.id ?? randomUUID();
 
+  const firstCourse = db
+    .select({ id: courses.id })
+    .from(courses)
+    .where(eq(courses.clubId, clubId))
+    .orderBy(courses.sortOrder, courses.createdAt)
+    .limit(1);
+
   await (existingClub === undefined
     ? db.batch([
         db.insert(clubs).values({ ...clubValues, id: clubId }),
@@ -54,7 +61,10 @@ const seed = async () => {
       ])
     : db.batch([
         db.update(clubs).set(clubValues).where(eq(clubs.id, clubId)),
-        db.update(courses).set(courseValues).where(eq(courses.clubId, clubId)),
+        db
+          .update(courses)
+          .set(courseValues)
+          .where(inArray(courses.id, firstCourse)),
         db.delete(courseFaqs).where(eq(courseFaqs.clubId, clubId)),
       ]));
 

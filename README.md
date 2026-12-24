@@ -29,7 +29,7 @@ Keep credentials in the untracked root `.env`. The voice, web, database and agen
 | SMS | Keep `TWILIO_SMS_ENABLED=false` for development and evaluations. Live sends require Twilio credentials and a sender number. |
 | Web | Set `NEON_AUTH_BASE_URL` to the Auth URL of the Neon `dev` branch and `NEON_AUTH_COOKIE_SECRET` to the output of `openssl rand -base64 32`. `NEXT_PUBLIC_LIVEKIT_URL` is a placeholder for future web work. Keep all secrets server-side. |
 
-Use a dedicated development database. For a new database, review the target before running the following commands. They create the application tables, initialize LangGraph tables and seed Pinecrest. Re-seeding updates the demo course and replaces its FAQs.
+Use a dedicated development database. For a new database, review the target before running the following commands. They create the application tables, initialize LangGraph tables and seed Pinecrest. Re-seeding updates the demo club and its first course, and replaces the club's FAQs.
 
 ```sh
 bun run db:migrate
