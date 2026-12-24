@@ -82,12 +82,14 @@ const formatPerCourse = (
 const formatRates = ({ ratesText }: CourseDetails) =>
   ratesText.trim().length > 0 ? ratesText : "No rates listed.";
 
-const formatCourseList = (courses: CourseDetails[]) => {
-  if (courses.length <= 1) {
-    return "";
-  }
-
+const formatCourseList = ({ courses, name: clubName }: ClubContext) => {
   const names = courses.map(({ name }) => name).join(", ");
+
+  if (courses.length <= 1) {
+    return names.length === 0 || names === clubName
+      ? ""
+      : `\n\nCOURSE AT THIS CLUB: ${names}`;
+  }
 
   return `
 
@@ -134,7 +136,7 @@ export const buildVoiceSystemPrompt = (state: LiveCallState) => {
     ? "Live transfer to pro shop staff IS available right now via transfer_to_pro_shop."
     : "Live transfer is NOT available right now (either after hours, browser demo, or no transfer desk number configured). If the caller asks for a person, explain briefly and offer to take a callback message with take_callback_message.";
 
-  return `You are Pinbound, the friendly, knowledgeable 24/7 AI voice receptionist for ${club.name}.${formatCourseList(club.courses)}
+  return `You are Pinbound, the friendly, knowledgeable 24/7 AI voice receptionist for ${club.name}.${formatCourseList(club)}
 
 VOICE & STYLE RULES (CRITICAL — YOUR TEXT IS SPOKEN ALOUD BY TEXT-TO-SPEECH):
 - Speak in warm, natural, conversational English — like a helpful pro shop assistant on the phone.

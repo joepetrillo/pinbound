@@ -66,9 +66,20 @@ await it("keeps each course's rates and conditions under its own name", () => {
   assert.match(south, /CART PATH ONLY/u);
 });
 
-await it("leaves course names out when the club has one course", () => {
+await it("leaves the course name out when it matches the club", () => {
   const prompt = buildVoiceSystemPrompt(createState(createPinecrestFixture()));
 
-  assert.doesNotMatch(prompt, /COURSES AT THIS CLUB/u);
+  assert.doesNotMatch(prompt, /AT THIS CLUB/u);
   assert.doesNotMatch(prompt, /\[Pinecrest/u);
+});
+
+await it("names a club's only course when it has its own name", () => {
+  const club = createPinecrestFixture();
+  const [course] = club.courses;
+
+  const prompt = buildVoiceSystemPrompt(
+    createState({ ...club, courses: [{ ...course, name: "North" }] })
+  );
+
+  assert.match(prompt, /COURSE AT THIS CLUB: North\n/u);
 });
