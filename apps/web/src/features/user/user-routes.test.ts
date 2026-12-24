@@ -25,7 +25,7 @@ void it("falls back to the dashboard for anything else", () => {
     "//evil.example/dashboard",
     String.raw`/\evil.example/dashboard`,
     "https://evil.example/dashboard",
-    ["/dashboard/calls", "/dashboard/course"],
+    ["/dashboard/calls", "/dashboard/club"],
   ];
 
   for (const next of rejected) {

@@ -2,7 +2,7 @@
 
 Pinbound answers golf pro shop calls using a speech-to-text → language model → text-to-speech pipeline. The voice worker can answer questions from a course profile, offer a booking link, record a callback and request a staff transfer. It has no live tee sheet and cannot reserve a tee time.
 
-**Current status** — The worker runs locally against LiveKit Cloud. The Next.js app has a landing page, staff sign-in and an empty dashboard shell. Dashboard data, public browser calls, live telephone validation and production deployment are [planned milestones](docs/plan.md).
+**Current status** — The worker runs locally against LiveKit Cloud. The Next.js app has a landing page, staff accounts with email verification, club setup and a dashboard shell. Dashboard data, public browser calls, live telephone validation and production deployment are [planned milestones](docs/plan.md).
 
 ## Run locally
 
@@ -63,9 +63,9 @@ flowchart LR
     TTS --> Room
 ```
 
-1. [Call lifecycle](apps/voice/src/call-lifecycle.ts) resolves the course and creates a call. LiveKit speaks the stored greeting directly.
+1. [Call lifecycle](apps/voice/src/call-lifecycle.ts) resolves the club and creates a call. LiveKit speaks the stored greeting directly.
 2. [The adapter](apps/voice/src/langgraph-llm-stream.ts) passes the latest caller text to [the live graph](packages/agent/src/graphs/live-call.ts). The call ID identifies its checkpoint thread.
-3. The graph loads course information, checks local hours and builds [the prompt](packages/agent/src/domain/prompts.ts). Later turns refresh daily conditions. Tool requests go through [policy checks](packages/agent/src/domain/policy-guard.ts) and [executors](packages/agent/src/tools/executors.ts) before the model responds again.
+3. The graph loads the club and its courses, checks local hours and builds [the prompt](packages/agent/src/domain/prompts.ts). Later turns refresh daily conditions. Tool requests go through [policy checks](packages/agent/src/domain/policy-guard.ts) and [executors](packages/agent/src/tools/executors.ts) before the model responds again.
 4. The adapter forwards responder text to LiveKit for playback. At shutdown, the worker saves the transcript and awaits [post-call analysis](packages/agent/src/graphs/post-call.ts).
 
 ## Web app routes
@@ -75,11 +75,23 @@ flowchart LR
 | `/` | Landing page | Redirects to `/dashboard` |
 | `/home` | Landing page | Landing page with a Dashboard button |
 | `/auth/sign-in` and `/auth/sign-up` | Form | Redirects to `/dashboard` |
-| `/dashboard` and below | Redirects to sign-in, then back | Dashboard |
+| `/auth/verify-email` | Asks for the emailed code | Redirects to `/dashboard` |
+| `/setup` | Redirects to sign-in | Names the club and its courses, once |
+| `/dashboard` and below | Redirects to sign-in, then back | Dashboard, or `/setup` before there's a club |
 
-[proxy.ts](apps/web/src/proxy.ts) makes these redirects before a page renders. It's a shortcut, not the security check. Dashboard reads and actions must also call `requireUser` from [user-queries.ts](apps/web/src/features/user/user-queries.ts).
+[proxy.ts](apps/web/src/proxy.ts) makes these redirects before a page renders. It's a shortcut, not the security check. Dashboard reads and actions must also call `requireClub` from [club-queries.ts](apps/web/src/features/club/club-queries.ts), and load only rows with that club's ID.
 
-Each Neon branch has its own users and Auth URL. Vercel production uses the Neon `production` branch. Local development and Vercel previews use `dev`. Neon Auth rejects sign-ins from sites it doesn't know, so add each new preview or production address to that branch's trusted domains.
+Each Neon branch has its own users and Auth URL. Vercel production uses the Neon `production` branch. Local development and Vercel previews use `dev`. Neon Auth rejects sign-ins from sites it doesn't know, so add each new preview or production address to that branch's trusted domains. The Auth settings also decide whether new accounts must verify their email. The app works with that setting on or off.
+
+## Clubs and courses
+
+A club is one pro shop with one or more courses. For example, a club with a North and a South course answers one phone line for both. The [schema](packages/db/src/schema.ts) splits the details this way.
+
+| Belongs to the club | Belongs to each course |
+| --- | --- |
+| Name, phone numbers, hours, time zone, greeting, booking link, policies, FAQs, calls and callbacks | Name, rates and daily conditions |
+
+`club_members` links a Neon Auth user to a club. Each account has one club for now. The voice agent finds the club by the number dialed, then gets every course in its prompt and asks which one the caller means when the answer differs.
 
 ## Database changes
 

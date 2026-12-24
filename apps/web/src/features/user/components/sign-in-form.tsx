@@ -19,6 +19,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { signIn } from "@/features/user/user-actions";
 import {
   SIGN_UP_PATH,
+  VERIFY_EMAIL_PATH,
   postSignInPathSchema,
 } from "@/features/user/user-routes";
 import { GENERIC_ERROR, signInSchema } from "@/features/user/user-schemas";
@@ -49,7 +50,7 @@ export const SignInForm = () => {
 
     startTransition(async () => {
       try {
-        const { error } = await signIn(values);
+        const { error, needsCode } = await signIn(values);
 
         if (error !== null) {
           setError("root", { message: error });
@@ -58,7 +59,9 @@ export const SignInForm = () => {
         }
 
         startTransition(() => {
-          router.push(postSignInPathSchema.parse(next));
+          router.push(
+            needsCode ? VERIFY_EMAIL_PATH : postSignInPathSchema.parse(next)
+          );
         });
       } catch {
         setError("root", { message: GENERIC_ERROR });

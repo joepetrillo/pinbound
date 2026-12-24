@@ -9,10 +9,10 @@ Build a 24/7 voice receptionist for golf pro shops. Staff should be able to upda
 | Layer | Current implementation | V1 target |
 | --- | --- | --- |
 | Workspace | TypeScript, Bun 1.4.5 workspaces and catalog, Ultracite with Oxlint and Oxfmt | Keep shared versions in the root catalog |
-| Web | Next.js 16 App Router, Cache Components, React 19, Tailwind 4, shadcn, landing page, Neon Auth sign-in and dashboard shell | Vercel, Neon Auth, staff dashboard and public demo |
+| Web | Next.js 16 App Router, Cache Components, React 19, Tailwind 4, shadcn, landing page, Neon Auth accounts, club setup and dashboard shell | Vercel, Neon Auth, staff dashboard and public demo |
 | Voice | Node.js 24, LiveKit Agents, Deepgram Nova 3, Silero, Cartesia Sonic 3 | LiveKit Cloud worker and telephone calls |
 | Reasoning | LangGraph, Anthropic via LangChain, PostgresSaver, LangSmith | Trace each call across turns and audio events |
-| Data | Neon Postgres, Drizzle, four application tables | One course per organization and one owner in V1 |
+| Data | Neon Postgres, Drizzle, six application tables | Clubs with one or more courses, and one owner per club in V1 |
 | Telephony | LiveKit SIP transfer helper, Twilio SMS client and simulated SMS previews | Verified inbound Twilio SIP trunk, transfers and live SMS |
 
 ## 2. Workspace and data ownership
@@ -23,12 +23,13 @@ Build a 24/7 voice receptionist for golf pro shops. Staff should be able to upda
 - [packages/db](../packages/db/src/schema.ts) owns the Drizzle schema, Neon HTTP client, migrations, seed script and Pinecrest demo data. Reads and writes live in [queries](../packages/db/src/queries), so apps and graphs don't build SQL themselves.
 - [packages/shared](../packages/shared/src/types.ts) holds the types used across workspaces and the [messages](../packages/shared/src/room-events.ts) the voice worker and browser exchange.
 
-The application tables are `courses`, `course_faqs`, `calls` and `callback_tickets`. The [Drizzle configuration](../packages/db/drizzle.config.ts) targets the public schema and excludes LangGraph's four checkpoint tables. Use the direct database connection for schema operations and checkpoint setup. Runtime Drizzle HTTP queries and the checkpointer's separate `pg.Pool` prefer the pooled URL.
+The application tables are `clubs`, `club_members`, `courses`, `course_faqs`, `calls` and `callback_tickets`. The [Drizzle configuration](../packages/db/drizzle.config.ts) targets the public schema and excludes LangGraph's four checkpoint tables. Use the direct database connection for schema operations and checkpoint setup. Runtime Drizzle HTTP queries and the checkpointer's separate `pg.Pool` prefer the pooled URL.
 
 ## 3. Product and telephony rules
 
 - V1 has no tee-sheet integration. Explain rates and policies, share posted conditions and offer the official booking link. Never promise availability or claim to have booked a tee time.
-- Courses keep their published `publicPhone`. Plan for unconditional or conditional forwarding to an assigned `pinboundPhone`. New courses can start with browser testing before a number is assigned.
+- A club has one or more courses that share a pro shop, phone numbers, hours, policies and booking link. Rates and daily conditions belong to each course.
+- Clubs keep their published `publicPhone`. Plan for unconditional or conditional forwarding to an assigned `pinboundPhone`. New clubs can start with browser testing before a number is assigned.
 - Keep `transferPhone` optional and separate from the forwarded number to avoid loops. Offer a callback when live transfer is unavailable.
 
 | Tool | Current behavior | Before live rollout |
@@ -43,7 +44,7 @@ The application tables are `courses`, `course_faqs`, `calls` and `callback_ticke
 
 [The live graph](../packages/agent/src/graphs/live-call.ts) uses the call ID as its checkpoint thread. The worker passes the latest caller text. Checkpoints supply earlier model messages and tool results.
 
-1. `hydrateContext` loads the course and ordered FAQs on the first turn, then refreshes daily status on subsequent turns. It applies demo overrides and checks shop hours in the course timezone.
+1. `hydrateContext` loads the club, its courses and ordered FAQs on the first turn, then refreshes the courses on subsequent turns. It applies demo overrides and checks shop hours in the club timezone.
 2. `voiceResponder` sends the system prompt, message history and tool definitions to the configured model. The default is `anthropic:claude-haiku-5-5`. The worker forwards text from this node to LiveKit.
 3. A requested action runs through `policyGuard` and `executeTool`, then returns to the responder with a tool result. A response without tools ends the turn.
 
@@ -61,16 +62,17 @@ Call metrics currently summarize independent timing events. Add per-turn playbac
 
 ## 5. Planned web routes
 
-Use Server Components for reads, server-side authorization for every course operation and feature folders as the dashboard grows. Keep per-course cache entries isolated.
+Use Server Components for reads, server-side authorization for every club operation and feature folders as the dashboard grows. Keep per-club cache entries isolated.
 
 | Route | Scope |
 | --- | --- |
 | `/` and `/home` | Existing landing page. `/` sends signed-in staff to the dashboard and `/home` doesn't. Add a rate-limited three-minute Pinecrest call, condition controls, simulated SMS preview and post-call summary. |
-| `/auth/sign-in` and `/auth/sign-up` | Built. Add first-use course provisioning |
+| `/auth/sign-in`, `/auth/sign-up` and `/auth/verify-email` | Built |
+| `/setup` | Built. Names the club and its courses on first use |
 | `/dashboard` | Status updates in a few seconds, call metrics and a staff test call |
 | `/dashboard/calls` and `/dashboard/calls/[callId]` | History, transcripts, latency, knowledge gaps and staff-reviewed FAQ suggestions |
 | `/dashboard/callbacks` | Open and resolved tickets |
-| `/dashboard/course` | Course details, hours, rates, policies and ordered FAQs |
+| `/dashboard/club` | Lists the courses. Add hours, rates, policies and ordered FAQs |
 | `/dashboard/settings` | Telephone numbers and forwarding instructions |
 
 ## 6. Milestone tracker
@@ -84,8 +86,9 @@ Use Server Components for reads, server-side authorization for every course oper
   - Node.js 24, LiveKit Agents 1.12.1 in the lockfile, streaming adapter, interruption signal, data channels, metrics, call lifecycle, SIP helper and Dockerfile.
   - Local registration verified with `lk cloud auth` and `bun run dev:voice`. Test through the current development deployment's Agent Console link.
 - [ ] **M4 — Neon Auth and staff dashboard**
-  - Done: sign-in, sign-up, redirects and the dashboard shell with placeholder pages.
-  - Implement the planned staff routes, organization ownership and authorized test calls. Validate local dates, hours and daily status expiration.
+  - Done: sign-in, sign-up, email verification, club setup and ownership, redirects and the dashboard shell with placeholder pages.
+  - Drop the unused `courses` columns that moved to `clubs`, and `course_id` on FAQs, calls and callbacks.
+  - Implement the planned staff routes and authorized test calls. Validate local dates, hours and daily status expiration.
   - Configure server-side LiveKit credentials. Decide whether to return the room URL with the token or supply a public URL at build time.
 - [ ] **M5 — Public browser demo**
   - Issue short-lived room access, enforce rate limits, isolate demo data and controls, and connect the worker's existing three-minute cap and preview events to the UI.

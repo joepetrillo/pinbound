@@ -7,6 +7,15 @@ import { auth } from "@/lib/auth";
 
 import { SIGN_IN_PATH } from "./user-routes";
 
+export const PENDING_EMAIL_COOKIE = "pinbound_pending_email";
+
+/** The email waiting for a code, or null if nobody is verifying one. */
+export const getPendingEmail = async () => {
+  const cookieStore = await cookies();
+
+  return cookieStore.get(PENDING_EMAIL_COOKIE)?.value ?? null;
+};
+
 /**
  * The signed-in user, or null. The result is cached in the browser only.
  *

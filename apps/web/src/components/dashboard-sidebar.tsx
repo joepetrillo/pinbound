@@ -20,6 +20,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -31,12 +32,17 @@ const NAV_ITEMS = [
   { href: "/dashboard", icon: DashboardSquare01Icon, label: "Overview" },
   { href: "/dashboard/calls", icon: CallIncoming01Icon, label: "Calls" },
   { href: "/dashboard/callbacks", icon: InboxIcon, label: "Callbacks" },
-  { href: "/dashboard/course", icon: GolfHoleIcon, label: "Course" },
+  { href: "/dashboard/club", icon: GolfHoleIcon, label: "Club" },
   { href: "/dashboard/settings", icon: Settings01Icon, label: "Settings" },
 ] as const;
 
 const isActivePage = (pathname: string, href: string) =>
   href === "/dashboard" ? pathname === href : pathname.startsWith(href);
+
+interface DashboardSidebarProps {
+  clubName: ReactNode;
+  userMenu: ReactNode;
+}
 
 /**
  * On phones the menu closes together with the page change, so the old page
@@ -46,7 +52,10 @@ const isActivePage = (pathname: string, href: string) =>
  * be there on return. The second layout effect closes them, and the new `key`
  * removes them right away, so nobody comes back to a closing animation.
  */
-export const DashboardSidebar = ({ userMenu }: { userMenu: ReactNode }) => {
+export const DashboardSidebar = ({
+  clubName,
+  userMenu,
+}: DashboardSidebarProps) => {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
   const menuPathname = useRef(pathname);
@@ -88,6 +97,7 @@ export const DashboardSidebar = ({ userMenu }: { userMenu: ReactNode }) => {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
+          <SidebarGroupLabel>{clubName}</SidebarGroupLabel>
           <SidebarGroupContent>
             <nav aria-label="Dashboard">
               <SidebarMenu>
