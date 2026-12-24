@@ -19,11 +19,15 @@ interface MobileMenuProps {
  * Built on Dialog, because shadcn's Sheet always slides in over a backdrop.
  *
  * The menu closes together with the page change, so the old page never shows.
- * Comparing pathnames covers the browser's back button. The layout effect closes
- * it when Next.js hides the page, because hidden pages keep their state.
+ * Comparing pathnames covers the browser's back button.
+ *
+ * Next.js hides pages instead of removing them, so an open menu would still be
+ * there on return. The layout effect closes it, and the new `key` removes it
+ * right away, so nobody comes back to a closing animation.
  */
 export const MobileMenu = ({ children }: MobileMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [timesHidden, setTimesHidden] = useState(0);
   const pathname = usePathname();
   const [menuPathname, setMenuPathname] = useState(pathname);
 
@@ -35,6 +39,7 @@ export const MobileMenu = ({ children }: MobileMenuProps) => {
   useLayoutEffect(
     () => () => {
       setIsOpen(false);
+      setTimesHidden((count) => count + 1);
     },
     []
   );
@@ -48,7 +53,7 @@ export const MobileMenu = ({ children }: MobileMenuProps) => {
   };
 
   return (
-    <Dialog.Root onOpenChange={setIsOpen} open={isOpen}>
+    <Dialog.Root key={timesHidden} onOpenChange={setIsOpen} open={isOpen}>
       <Dialog.Trigger
         render={
           <Button aria-label="Open menu" size="icon" variant="secondary" />

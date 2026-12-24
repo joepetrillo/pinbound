@@ -131,7 +131,7 @@ Most formatting and common issues are automatically fixed by Oxlint + Oxfmt. Run
 
 ### Navigation
 
-- Next.js keeps recently visited pages mounted but hidden, along with their state. Close menus and reset forms in a `useLayoutEffect` cleanup.
+- Next.js keeps recently visited pages mounted but hidden, along with their state. Close menus and reset forms in a `useLayoutEffect` cleanup. Also change the `key` of anything with a closing animation, or the animation plays when people come back.
 - When a link inside a menu or sheet is clicked, close it in `startTransition`, so it leaves together with the old page.
 - Add skeletons only where content waits on data, and match the size of what replaces them. Static pages and forms don't need one.
 - Check navigation on a phone and on desktop, with a slow connection, and with the browser's back button.

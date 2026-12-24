@@ -10,7 +10,7 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { startTransition, useLayoutEffect, useRef } from "react";
+import { startTransition, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { BrandMark } from "@/components/brand";
@@ -40,14 +40,17 @@ const isActivePage = (pathname: string, href: string) =>
 
 /**
  * On phones the menu closes together with the page change, so the old page
- * never shows. Comparing pathnames covers the browser's back button. The second
- * layout effect closes it when Next.js hides the dashboard, because hidden pages
- * keep their state.
+ * never shows. Comparing pathnames covers the browser's back button.
+ *
+ * Next.js hides the dashboard instead of removing it, so open menus would still
+ * be there on return. The second layout effect closes them, and the new `key`
+ * removes them right away, so nobody comes back to a closing animation.
  */
 export const DashboardSidebar = ({ userMenu }: { userMenu: ReactNode }) => {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
   const menuPathname = useRef(pathname);
+  const [timesHidden, setTimesHidden] = useState(0);
 
   useLayoutEffect(() => {
     if (menuPathname.current !== pathname) {
@@ -59,6 +62,7 @@ export const DashboardSidebar = ({ userMenu }: { userMenu: ReactNode }) => {
   useLayoutEffect(
     () => () => {
       setOpenMobile(false);
+      setTimesHidden((count) => count + 1);
     },
     [setOpenMobile]
   );
@@ -70,7 +74,7 @@ export const DashboardSidebar = ({ userMenu }: { userMenu: ReactNode }) => {
   };
 
   return (
-    <Sidebar>
+    <Sidebar key={timesHidden}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
