@@ -20,7 +20,7 @@
     "dev:voice": "bun run --cwd apps/voice dev",
     "build": "bun --filter @pinbound/web build",
     "start": "bun --filter @pinbound/web start",
-    "db:push": "bun --filter @pinbound/db db:push",
+    "db:migrate": "bun --filter @pinbound/db db:migrate",
     "db:generate": "bun --filter @pinbound/db db:generate",
     "db:studio": "bun --filter @pinbound/db db:studio",
     "db:seed": "bun --filter @pinbound/db db:seed",

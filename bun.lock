@@ -99,7 +99,9 @@
       },
       "devDependencies": {
         "@types/node": "catalog:",
+        "@types/pg": "^8.23.1",
         "drizzle-kit": "^0.31.8",
+        "pg": "^8.23.1",
         "typescript": "catalog:",
       },
     },

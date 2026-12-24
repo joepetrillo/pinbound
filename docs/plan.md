@@ -20,7 +20,7 @@ Build a 24/7 voice receptionist for golf pro shops. Staff should be able to upda
 - [apps/voice](../apps/voice/src/main.ts) owns sessions, audio, interruptions, room events, transfer execution and call finalization.
 - [apps/web](../apps/web/src/app) serves the landing page, staff sign-in and the dashboard shell. Dashboard data and public calling interfaces remain planned.
 - [packages/agent](../packages/agent/src) contains domain logic, graphs, model and checkpoint infrastructure, tool definitions and executors, and evaluations.
-- [packages/db](../packages/db/src/schema.ts) owns the Drizzle schema, Neon HTTP client, seed script and Pinecrest demo data. Reads and writes live in [queries](../packages/db/src/queries), so apps and graphs don't build SQL themselves.
+- [packages/db](../packages/db/src/schema.ts) owns the Drizzle schema, Neon HTTP client, migrations, seed script and Pinecrest demo data. Reads and writes live in [queries](../packages/db/src/queries), so apps and graphs don't build SQL themselves.
 - [packages/shared](../packages/shared/src/types.ts) holds the types used across workspaces and the [messages](../packages/shared/src/room-events.ts) the voice worker and browser exchange.
 
 The application tables are `courses`, `course_faqs`, `calls` and `callback_tickets`. The [Drizzle configuration](../packages/db/drizzle.config.ts) targets the public schema and excludes LangGraph's four checkpoint tables. Use the direct database connection for schema operations and checkpoint setup. Runtime Drizzle HTTP queries and the checkpointer's separate `pg.Pool` prefer the pooled URL.
