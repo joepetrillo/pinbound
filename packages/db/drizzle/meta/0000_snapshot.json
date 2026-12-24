@@ -100,12 +100,8 @@
           "name": "callback_tickets_course_id_courses_id_fk",
           "tableFrom": "callback_tickets",
           "tableTo": "courses",
-          "columnsFrom": [
-            "course_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["course_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -113,12 +109,8 @@
           "name": "callback_tickets_call_id_calls_id_fk",
           "tableFrom": "callback_tickets",
           "tableTo": "calls",
-          "columnsFrom": [
-            "call_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["call_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -293,12 +285,8 @@
           "name": "calls_course_id_courses_id_fk",
           "tableFrom": "calls",
           "tableTo": "courses",
-          "columnsFrom": [
-            "course_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["course_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -308,9 +296,7 @@
         "calls_livekit_room_name_unique": {
           "name": "calls_livekit_room_name_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "livekit_room_name"
-          ]
+          "columns": ["livekit_room_name"]
         }
       },
       "policies": {},
@@ -390,12 +376,8 @@
           "name": "course_faqs_course_id_courses_id_fk",
           "tableFrom": "course_faqs",
           "tableTo": "courses",
-          "columnsFrom": [
-            "course_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["course_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -558,23 +540,17 @@
         "courses_organization_id_unique": {
           "name": "courses_organization_id_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "organization_id"
-          ]
+          "columns": ["organization_id"]
         },
         "courses_slug_unique": {
           "name": "courses_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         },
         "courses_pinbound_phone_unique": {
           "name": "courses_pinbound_phone_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "pinbound_phone"
-          ]
+          "columns": ["pinbound_phone"]
         }
       },
       "policies": {},

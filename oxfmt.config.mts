@@ -7,7 +7,6 @@ export default defineConfig({
     ".agents/**/*",
     "apps/web/src/components/ui/**/*",
     "AGENTS.md",
-    "packages/db/drizzle/**/*",
   ],
   sortTailwindcss: {
     functions: ["clsx", "cva", "tw", "twMerge", "cn", "twJoin", "tv"],
