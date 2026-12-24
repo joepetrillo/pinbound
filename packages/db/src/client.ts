@@ -1,12 +1,12 @@
 import { env } from "node:process";
 
-import { neon } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-http";
-import type { NeonHttpDatabase } from "drizzle-orm/neon-http";
+import { drizzle } from "drizzle-orm/postgres/neon-http";
 
-import * as schema from "./schema.ts";
+import { relations } from "./relations.ts";
 
-export type Database = NeonHttpDatabase<typeof schema>;
+const createDb = (databaseUrl: string) => drizzle(databaseUrl, { relations });
+
+export type Database = ReturnType<typeof createDb>;
 
 let cachedDb: Database | undefined;
 
@@ -23,8 +23,7 @@ export const getDb = () => {
     );
   }
 
-  const sql = neon(databaseUrl);
-  cachedDb = drizzle({ client: sql, schema });
+  cachedDb = createDb(databaseUrl);
 
   return cachedDb;
 };

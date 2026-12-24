@@ -29,10 +29,10 @@ Keep credentials in the untracked root `.env`. The voice, web, database and agen
 | SMS | Keep `TWILIO_SMS_ENABLED=false` for development and evaluations. Live sends require Twilio credentials and a sender number. |
 | Web | Set `NEON_AUTH_BASE_URL` to the Auth URL of the Neon `dev` branch and `NEON_AUTH_COOKIE_SECRET` to the output of `openssl rand -base64 32`. `NEXT_PUBLIC_LIVEKIT_URL` is a placeholder for future web work. Keep all secrets server-side. |
 
-Use a dedicated development database. For a new database, review the target before running the following commands. They apply the application schema, initialize LangGraph tables and seed Pinecrest. Re-seeding updates the demo course and replaces its FAQs.
+Use a dedicated development database. For a new database, review the target before running the following commands. They create the application tables, initialize LangGraph tables and seed Pinecrest. Re-seeding updates the demo course and replaces its FAQs.
 
 ```sh
-bun run db:push
+bun run db:migrate
 bun run checkpointer:setup
 bun run db:seed
 ```
@@ -81,6 +81,20 @@ flowchart LR
 
 Each Neon branch has its own users and Auth URL. Vercel production uses the Neon `production` branch. Local development and Vercel previews use `dev`. Neon Auth rejects sign-ins from sites it doesn't know, so add each new preview or production address to that branch's trusted domains.
 
+## Database changes
+
+The database code uses the [Drizzle v1 release candidate](https://orm.drizzle.team/docs/upgrade-v1). Tables live in [schema.ts](packages/db/src/schema.ts) and the links between them in [relations.ts](packages/db/src/relations.ts). Every change to a table ships as a migration folder in [packages/db/drizzle](packages/db/drizzle), holding its SQL and a snapshot of the schema. Keep both files, and don't rename the folder.
+
+1. Edit `schema.ts`, then run `bun run db:generate` and read the SQL it writes.
+2. Run `bun run db:migrate` to apply it to the database in your `.env`. Check that `.env` points at the Neon `dev` branch.
+3. Commit the schema and the migration together. A check on the PR fails if the migration is missing.
+
+Vercel applies new migrations at the start of each build. Previews change the shared `dev` database, and merging to `main` changes production. If a migration fails, the build stops and the site stays on its last version.
+
+The old version keeps serving while a build runs, so a migration must work with the code already live. Add columns and tables first, and remove old ones in a later PR once nothing uses them. After a migration has run on a shared database, don't edit it. Write a new one.
+
+Neon Auth creates and updates the `neon_auth` tables itself, and LangGraph owns the `checkpoint` tables. Don't add either to `schema.ts`.
+
 ## Development conventions
 
 Shared versions live in the root [Bun catalog](https://bun.com/docs/pm/catalogs). Each workspace still declares the packages it uses with `catalog:`. Use explicit `.ts` extensions for relative imports in the worker and shared packages so Node and Bun can resolve them. Keep package exports such as `@pinbound/db/client` and existing Next.js imports unchanged.
@@ -91,7 +105,9 @@ Shared versions live in the root [Bun catalog](https://bun.com/docs/pm/catalogs)
 | `bun run typecheck` | Type-check every workspace |
 | `bun run test` | Run the unit tests, which need no keys or network |
 | `bun run build` / `bun run start` | Build or serve the Next.js production app |
-| `bun run db:generate` / `bun run db:studio` | Generate Drizzle migrations or inspect the configured database |
+| `bun run db:generate` / `bun run db:migrate` | Write a migration from schema changes or apply new ones |
+| `bun run db:check` | Check the migration history for conflicts |
+| `bun run db:studio` | Inspect the configured database |
 | `bun run eval` | Run the 26 text scenarios against LangSmith and the configured model |
 
 **Before running evaluations**, use a disposable LangSmith dataset and disable live SMS. The runner deletes existing examples in the selected dataset before uploading the local suite, even when limiting the number of test cases. Model calls can incur charges.

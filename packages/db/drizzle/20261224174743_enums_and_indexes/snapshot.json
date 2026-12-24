@@ -1,0 +1,352 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0568ccf8-79f0-4281-82ea-c7cf3f670772",
+  "prevIds": ["490372b6-fb3a-4ba8-a1c5-bf7705286f29"],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "call_channel"],
+      "writes": [
+        "s|enum|public.call_channel",
+        "n|enum|public.call_channel",
+        "e|enum|public.call_channel",
+        "n|type|public.call_channel"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "call_intent"],
+      "writes": [
+        "s|enum|public.call_intent",
+        "n|enum|public.call_intent",
+        "e|enum|public.call_intent",
+        "n|type|public.call_intent"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "call_sentiment"],
+      "writes": [
+        "s|enum|public.call_sentiment",
+        "n|enum|public.call_sentiment",
+        "e|enum|public.call_sentiment",
+        "n|type|public.call_sentiment"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "call_status"],
+      "writes": [
+        "s|enum|public.call_status",
+        "n|enum|public.call_status",
+        "e|enum|public.call_status",
+        "n|type|public.call_status"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "callback_category"],
+      "writes": [
+        "s|enum|public.callback_category",
+        "n|enum|public.callback_category",
+        "e|enum|public.callback_category",
+        "n|type|public.callback_category"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "callback_status"],
+      "writes": [
+        "s|enum|public.callback_status",
+        "n|enum|public.callback_status",
+        "e|enum|public.callback_status",
+        "n|type|public.callback_status"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "courses",
+        "courses_pinbound_phone_idx"
+      ],
+      "writes": [
+        "s|idx|public.courses_pinbound_phone_idx",
+        "n|idx|public.courses_pinbound_phone_idx",
+        "e|idx|public.courses_pinbound_phone_idx",
+        "n|rel|public.courses_pinbound_phone_idx"
+      ],
+      "reads": [
+        "e|tbl|public.courses",
+        "n|sch|public",
+        "e|col|public.courses.pinbound_phone"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "callback_tickets", "category"],
+      "writes": [
+        "s|colprop|public.callback_tickets.category.type",
+        "s|colprop|public.callback_tickets.category.default"
+      ],
+      "reads": [
+        "n|tbl|public.callback_tickets",
+        "n|sch|public",
+        "n|col|public.callback_tickets.category",
+        "n|enum|public.callback_category"
+      ],
+      "sqlHash": "abca248a63349673"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "callback_tickets", "status"],
+      "writes": [
+        "s|colprop|public.callback_tickets.status.type",
+        "s|colprop|public.callback_tickets.status.default"
+      ],
+      "reads": [
+        "n|tbl|public.callback_tickets",
+        "n|sch|public",
+        "n|col|public.callback_tickets.status",
+        "n|enum|public.callback_status"
+      ],
+      "sqlHash": "7ece8a7f9615e267"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "calls", "channel"],
+      "writes": [
+        "s|colprop|public.calls.channel.type",
+        "s|colprop|public.calls.channel.default"
+      ],
+      "reads": [
+        "n|tbl|public.calls",
+        "n|sch|public",
+        "n|col|public.calls.channel",
+        "n|enum|public.call_channel"
+      ],
+      "sqlHash": "59d2b6203371fe47"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "calls", "status"],
+      "writes": [
+        "s|colprop|public.calls.status.type",
+        "s|colprop|public.calls.status.default"
+      ],
+      "reads": [
+        "n|tbl|public.calls",
+        "n|sch|public",
+        "n|col|public.calls.status",
+        "n|enum|public.call_status"
+      ],
+      "sqlHash": "818d6ec63d6150c1"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "calls", "primary_intent"],
+      "writes": [
+        "s|colprop|public.calls.primary_intent.type",
+        "s|colprop|public.calls.primary_intent.default"
+      ],
+      "reads": [
+        "n|tbl|public.calls",
+        "n|sch|public",
+        "n|col|public.calls.primary_intent",
+        "n|enum|public.call_intent"
+      ],
+      "sqlHash": "b521bb51623af58c"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "calls", "sentiment"],
+      "writes": [
+        "s|colprop|public.calls.sentiment.type",
+        "s|colprop|public.calls.sentiment.default"
+      ],
+      "reads": [
+        "n|tbl|public.calls",
+        "n|sch|public",
+        "n|col|public.calls.sentiment",
+        "n|enum|public.call_sentiment"
+      ],
+      "sqlHash": "16f8c86887027e9d"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "callback_tickets",
+        "callback_tickets_call_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.callback_tickets_call_id_idx",
+        "n|idx|public.callback_tickets_call_id_idx",
+        "e|idx|public.callback_tickets_call_id_idx",
+        "n|rel|public.callback_tickets_call_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.callback_tickets",
+        "n|sch|public",
+        "n|col|public.callback_tickets.call_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "call_channel",
+        "values": ["phone", "web_demo", "web_test"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "call_intent",
+        "values": [
+          "conditions",
+          "rates",
+          "hours",
+          "booking_link",
+          "policies",
+          "transfer",
+          "callback",
+          "other"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "call_sentiment",
+        "values": ["positive", "neutral", "frustrated"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "call_status",
+        "values": ["active", "completed", "analyzed", "failed"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "callback_category",
+        "values": [
+          "tee_time",
+          "outing",
+          "lost_and_found",
+          "lessons",
+          "general"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "callback_status",
+        "values": ["open", "resolved"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "callback_tickets",
+        "name": "callback_tickets_call_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "call_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"courses_pinbound_phone_idx\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"callback_tickets\",\"category\"]",
+      "set": {
+        "type": "callback_category",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"callback_tickets\",\"status\"]",
+      "set": {
+        "type": "callback_status",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"calls\",\"channel\"]",
+      "set": {
+        "type": "call_channel",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"calls\",\"status\"]",
+      "set": {
+        "type": "call_status",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"calls\",\"primary_intent\"]",
+      "set": {
+        "type": "call_intent",
+        "typeSchema": "public"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"calls\",\"sentiment\"]",
+      "set": {
+        "type": "call_sentiment",
+        "typeSchema": "public"
+      }
+    }
+  ]
+}
