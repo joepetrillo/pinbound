@@ -1,7 +1,13 @@
 "use client";
 
 import { unstable_rethrow as rethrow, useSearchParams } from "next/navigation";
-import { Fragment, useLayoutEffect, useState, useTransition } from "react";
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useTransition,
+} from "react";
 
 import { createClub } from "@/features/club/club-actions";
 import type {
@@ -30,7 +36,8 @@ const goBack = () => {
 
 /**
  * Asks one question at a time. The step is in the URL, so the browser's back
- * button works. A step opened without the answers before it shows the first one.
+ * button works. A step opened without the answers before it, such as after a
+ * refresh, shows the first one and drops the step from the URL.
  */
 export const CreateClubForm = () => {
   const requestedStep = useSearchParams().get(STEP_PARAM);
@@ -45,6 +52,15 @@ export const CreateClubForm = () => {
 
   const isCountingCourses =
     requestedStep === COURSE_COUNT_STEP && clubName !== "";
+
+  const isNamingClub = !isCountingCourses && !isNamingCourses;
+  const hasStaleStep = isNamingClub && requestedStep !== null;
+
+  useEffect(() => {
+    if (hasStaleStep) {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, [hasStaleStep]);
 
   useLayoutEffect(
     () => () => {
@@ -92,7 +108,7 @@ export const CreateClubForm = () => {
   return (
     <Fragment key={visit}>
       <ClubNameStep
-        isCurrent={!isCountingCourses && !isNamingCourses}
+        isCurrent={isNamingClub}
         onContinue={({ name }) => {
           setClubName(name);
           openStep(COURSE_COUNT_STEP);
