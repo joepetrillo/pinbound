@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getClub } from "@/features/club/club-queries";
 import { DASHBOARD_PATH } from "@/features/user/user-routes";
@@ -17,9 +18,11 @@ export const CreateClub = async () => {
 };
 
 export const CreateClubSkeleton = () => (
-  <div aria-hidden className="flex flex-col gap-7">
-    <Skeleton className="h-16 w-full" />
-    <Skeleton className="h-36 w-full" />
-    <Skeleton className="h-9 w-full" />
-  </div>
+  <CardContent aria-hidden>
+    <div className="flex flex-col gap-6">
+      <Skeleton className="h-11 w-full" />
+      <Skeleton className="h-9 w-full" />
+      <Skeleton className="h-21 w-full" />
+    </div>
+  </CardContent>
 );

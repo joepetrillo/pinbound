@@ -17,9 +17,20 @@ const isKnownTimezone = (timezone: string) => {
   }
 };
 
-export const createClubSchema = z.object({
+export const clubNameSchema = z.object({
+  name: nameSchema.min(1, "Enter your club’s name."),
+});
+
+const courseCount = z.enum(["one", "several"], "Choose one to continue.");
+
+/** Starts as null, because neither answer is chosen for the club. */
+export const courseCountSchema = z.object({
+  courseCount: courseCount.nullable().pipe(courseCount),
+});
+
+export const courseNamesSchema = z.object({
   courses: z
-    .array(z.object({ name: nameSchema.min(1, "Enter the course’s name.") }))
+    .array(z.object({ name: nameSchema.min(1, "Enter this course’s name.") }))
     .min(1)
     .max(MAX_COURSES)
     .superRefine((courses, context) => {
@@ -39,8 +50,18 @@ export const createClubSchema = z.object({
         seenNames.add(key);
       }
     }),
-  name: nameSchema.min(1, "Enter your club’s name."),
+});
+
+export const createClubSchema = z.object({
+  ...clubNameSchema.shape,
+  ...courseNamesSchema.shape,
   timezone: z.string().refine(isKnownTimezone),
 });
+
+export type ClubNameValues = z.infer<typeof clubNameSchema>;
+
+export type CourseCount = z.infer<typeof courseCount>;
+
+export type CourseNamesValues = z.infer<typeof courseNamesSchema>;
 
 export type CreateClubValues = z.infer<typeof createClubSchema>;
