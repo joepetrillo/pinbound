@@ -109,7 +109,18 @@ The MVP is one demo club that a golfer can really call. The agent answers, trans
 - [ ] **9. Launch.** Browser tests, error alerts, measured call latency and the `pinbound.golf` domain.
   - Move off Vercel's Hobby plan before any commercial use.
 
-**Before real customers sign up:** limit email codes at Neon too. This app allows each person five an hour, and Neon cancels a code after three wrong guesses. But Neon's public sign-in service accepts the same requests, and it only makes people wait a few seconds after several quick ones. Closing that gap means sending the emails ourselves through a Neon webhook. Until then, keep sign-up for testing.
+### Sign-in: what stays on Neon Auth and what changes
+
+Stay on [Neon Auth](https://neon.com/docs/auth/overview) for accounts, passwords, codes and sessions. These parts need to move or change:
+
+| Change | Why | When |
+| --- | --- | --- |
+| Send the code emails ourselves, through Neon's [`send.otp` webhook](https://neon.com/docs/auth/guides/webhooks) | The code limits only cover requests through this app. Neon's public sign-in address skips them, and only makes people wait a few seconds after several quick requests. The webhook also lets us use our own address and design | Before real customers sign up. Until then, keep sign-up for testing |
+| Finish Neon's [production checklist](https://neon.com/docs/auth/production-checklist): set the app name that emails show, and turn off localhost access | The defaults are meant for development | Before real customers sign up |
+| Keep the Auth settings in a script | They're set by hand on each Neon branch, so one can drift from another | When a setting next changes, or a new branch needs them |
+| Add two-step sign-in | Neon's [roadmap](https://neon.com/docs/auth/roadmap) says it's coming soon | When a club asks for it |
+
+Move off Neon Auth only if it can't do something customers need. It runs on [Better Auth](https://www.better-auth.com), so hosting that ourselves is the closest replacement. Most sign-in code is in `apps/web/src/features/user` and `apps/web/src/lib/auth.ts`. The proxy and the user IDs in `club_members` depend on it too.
 
 ## 7. After the MVP
 
