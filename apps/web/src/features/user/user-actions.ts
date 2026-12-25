@@ -3,7 +3,7 @@
 import { env } from "node:process";
 
 import { countEmailCodeRequest } from "@pinbound/db/queries/email-codes";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
@@ -60,8 +60,19 @@ const forgetCodeEmail = async (cookie: CodeEmailCookie) => {
   cookieStore.delete({ name: cookie, path: "/auth" });
 };
 
+const isCodeAllowed = async (
+  email: string,
+  purpose: "reset_password" | "verify_email"
+) => {
+  const headerStore = await headers();
+  const forwardedFor = headerStore.get("x-forwarded-for") ?? "unknown";
+  const [ipAddress = forwardedFor] = forwardedFor.split(",");
+
+  return await countEmailCodeRequest({ email, ipAddress, purpose });
+};
+
 const sendVerificationCode = async (email: string) => {
-  if (!(await countEmailCodeRequest(email, "verify_email"))) {
+  if (!(await isCodeAllowed(email, "verify_email"))) {
     return { error: TOO_MANY_CODES_ERROR };
   }
 
@@ -151,7 +162,7 @@ export const signUp = async (values: SignUpValues) => {
 
   const { email } = parsed.data;
 
-  if (!(await countEmailCodeRequest(email, "verify_email"))) {
+  if (!(await isCodeAllowed(email, "verify_email"))) {
     return { error: TOO_MANY_CODES_ERROR, needsCode: false };
   }
 
@@ -218,7 +229,7 @@ export const forgotPassword = async (values: ForgotPasswordValues) => {
 
   const { email } = parsed.data;
 
-  if (!(await countEmailCodeRequest(email, "reset_password"))) {
+  if (!(await isCodeAllowed(email, "reset_password"))) {
     return { error: TOO_MANY_CODES_ERROR };
   }
 

@@ -1,39 +1,73 @@
-import { lt, sql } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 
 import { getDb } from "../client.ts";
 import { emailCodeRequests } from "../schema.ts";
 
-const MAX_CODES_PER_HOUR = 5;
+const MAX_PER_PERSON = 5;
+const MAX_PER_EMAIL = 15;
+const MAX_PER_IP_ADDRESS = 20;
 
-const ONE_HOUR_AGO = sql`now() - interval '1 hour'`;
-
-type EmailCodePurpose = (typeof emailCodeRequests.$inferSelect)["purpose"];
+type EmailCodeRequest = Pick<
+  typeof emailCodeRequests.$inferSelect,
+  "email" | "ipAddress" | "purpose"
+>;
 
 /**
- * Counts a request for an emailed code. Returns false once an address has had
- * its share for the hour, and then no code should be sent.
+ * Counts a request for an emailed code. Returns false once an hourly limit is
+ * reached, and then no code should be sent.
+ *
+ * One person gets five codes for an email. The email's own limit is higher, so
+ * a stranger can't use up the owner's codes from a single IP address. Requests
+ * past the first five don't count towards the wider limits.
  */
-export const countEmailCodeRequest = async (
-  email: string,
-  purpose: EmailCodePurpose
-) => {
+export const countEmailCodeRequest = async ({
+  ipAddress,
+  purpose,
+  ...request
+}: EmailCodeRequest) => {
   const db = getDb();
+  const email = request.email.toLowerCase();
+  const { requestCount } = emailCodeRequests;
+  const total = sql<number>`sum(least(${requestCount}, ${MAX_PER_PERSON}))::int`;
 
-  const [, counted] = await db.batch([
+  const [, byPerson, byEmail, byIpAddress] = await db.batch([
     db
       .delete(emailCodeRequests)
-      .where(lt(emailCodeRequests.firstRequestedAt, ONE_HOUR_AGO)),
+      .where(
+        lt(emailCodeRequests.firstRequestedAt, sql`now() - interval '1 hour'`)
+      ),
     db
       .insert(emailCodeRequests)
-      .values({ purpose, email: email.toLowerCase() })
+      .values({ email, ipAddress, purpose })
       .onConflictDoUpdate({
-        target: [emailCodeRequests.email, emailCodeRequests.purpose],
-        set: { requestCount: sql`${emailCodeRequests.requestCount} + 1` },
+        target: [
+          emailCodeRequests.email,
+          emailCodeRequests.purpose,
+          emailCodeRequests.ipAddress,
+        ],
+        set: { requestCount: sql`${requestCount} + 1` },
       })
-      .returning({ requestCount: emailCodeRequests.requestCount }),
+      .returning({ total: requestCount }),
+    db
+      .select({ total })
+      .from(emailCodeRequests)
+      .where(
+        and(
+          eq(emailCodeRequests.email, email),
+          eq(emailCodeRequests.purpose, purpose)
+        )
+      ),
+    db
+      .select({ total })
+      .from(emailCodeRequests)
+      .where(eq(emailCodeRequests.ipAddress, ipAddress)),
   ]);
 
-  const requestCount = counted.at(0)?.requestCount ?? 0;
+  const limits = [
+    { max: MAX_PER_PERSON, rows: byPerson },
+    { max: MAX_PER_EMAIL, rows: byEmail },
+    { max: MAX_PER_IP_ADDRESS, rows: byIpAddress },
+  ];
 
-  return requestCount <= MAX_CODES_PER_HOUR;
+  return limits.every(({ max, rows }) => rows.every((row) => row.total <= max));
 };

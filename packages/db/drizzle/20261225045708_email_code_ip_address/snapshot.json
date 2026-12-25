@@ -1,0 +1,149 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a65ae1e7-184a-4cfb-abca-02eeef8d6b40",
+  "prevIds": ["0053cb9f-8df3-4c3f-a5b6-3d18edeb290b"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "email_code_requests",
+        "ip_address"
+      ],
+      "writes": [
+        "s|col|public.email_code_requests.ip_address",
+        "n|col|public.email_code_requests.ip_address",
+        "e|col|public.email_code_requests.ip_address"
+      ],
+      "reads": ["n|tbl|public.email_code_requests", "n|sch|public"]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": ["table", "public", "email_code_requests"],
+      "writes": ["s|pk|public.email_code_requests"],
+      "reads": [
+        "n|tbl|public.email_code_requests",
+        "n|sch|public",
+        "n|col|public.email_code_requests.email",
+        "n|col|public.email_code_requests.purpose",
+        "n|col|public.email_code_requests.ip_address"
+      ],
+      "sharedWrites": ["e|uniqueness|public.email_code_requests.email.purpose"],
+      "sqlHash": "e7307ac27cea105a"
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "email_code_requests",
+        "email_code_requests_first_requested_at_idx"
+      ],
+      "writes": [
+        "s|idx|public.email_code_requests_first_requested_at_idx",
+        "n|idx|public.email_code_requests_first_requested_at_idx",
+        "e|idx|public.email_code_requests_first_requested_at_idx",
+        "n|rel|public.email_code_requests_first_requested_at_idx"
+      ],
+      "reads": [
+        "n|tbl|public.email_code_requests",
+        "n|sch|public",
+        "n|col|public.email_code_requests.first_requested_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "email_code_requests",
+        "email_code_requests_ip_address_idx"
+      ],
+      "writes": [
+        "s|idx|public.email_code_requests_ip_address_idx",
+        "n|idx|public.email_code_requests_ip_address_idx",
+        "e|idx|public.email_code_requests_ip_address_idx",
+        "n|rel|public.email_code_requests_ip_address_idx"
+      ],
+      "reads": [
+        "n|tbl|public.email_code_requests",
+        "n|sch|public",
+        "n|col|public.email_code_requests.ip_address"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "email_code_requests",
+        "name": "ip_address",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "email_code_requests",
+        "name": "email_code_requests_first_requested_at_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "first_requested_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "email_code_requests",
+        "name": "email_code_requests_ip_address_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "ip_address",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"email_code_requests\",\"email_code_requests_pkey\"]",
+      "set": {
+        "columns": ["email", "purpose", "ip_address"]
+      }
+    }
+  ]
+}
