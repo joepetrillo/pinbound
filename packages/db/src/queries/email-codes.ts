@@ -1,4 +1,4 @@
-import { and, eq, gt, lt, sql } from "drizzle-orm";
+import { lt, sql } from "drizzle-orm";
 
 import { getDb } from "../client.ts";
 import { emailCodeRequests } from "../schema.ts";
@@ -36,27 +36,4 @@ export const countEmailCodeRequest = async (
   const requestCount = counted.at(0)?.requestCount ?? 0;
 
   return requestCount <= MAX_CODES_PER_HOUR;
-};
-
-/**
- * Whether signing in would email yet another code to an unverified account that
- * already had its share. Verified accounts can always sign in.
- */
-export const isUnverifiedAccountOverCodeLimit = async (email: string) => {
-  const address = email.toLowerCase();
-
-  const rows = await getDb()
-    .select({ email: emailCodeRequests.email })
-    .from(emailCodeRequests)
-    .where(
-      and(
-        eq(emailCodeRequests.email, address),
-        eq(emailCodeRequests.purpose, "verify_email"),
-        gt(emailCodeRequests.firstRequestedAt, ONE_HOUR_AGO),
-        sql`${emailCodeRequests.requestCount} >= ${MAX_CODES_PER_HOUR}`,
-        sql`exists (select 1 from neon_auth."user" u where u.email = ${address} and not u."emailVerified")`
-      )
-    );
-
-  return rows.length > 0;
 };

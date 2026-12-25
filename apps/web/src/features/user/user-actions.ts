@@ -2,10 +2,7 @@
 
 import { env } from "node:process";
 
-import {
-  countEmailCodeRequest,
-  isUnverifiedAccountOverCodeLimit,
-} from "@pinbound/db/queries/email-codes";
+import { countEmailCodeRequest } from "@pinbound/db/queries/email-codes";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -63,6 +60,19 @@ const forgetCodeEmail = async (cookie: CodeEmailCookie) => {
   cookieStore.delete({ name: cookie, path: "/auth" });
 };
 
+const sendVerificationCode = async (email: string) => {
+  if (!(await countEmailCodeRequest(email, "verify_email"))) {
+    return { error: TOO_MANY_CODES_ERROR };
+  }
+
+  const { error } = await auth.emailOtp.sendVerificationOtp({
+    email,
+    type: "email-verification",
+  });
+
+  return { error: error === null ? null : SEND_CODE_ERROR };
+};
+
 const getCodeError = (status: number) => {
   if (status === TOO_MANY_REQUESTS_STATUS) {
     return TOO_MANY_TRIES_ERROR;
@@ -91,7 +101,8 @@ const getSignInError = ({
 
 /**
  * Returns the message to show, or null if the password was right. An unverified
- * account isn't signed in yet. Neon Auth emails it a new code instead.
+ * account isn't signed in yet. It gets a new code instead, counted before it's
+ * sent. Neon Auth's own email on sign-in must stay off, or it skips the limit.
  */
 export const signIn = async (values: SignInValues) => {
   const parsed = signInSchema.safeParse(values);
@@ -102,14 +113,15 @@ export const signIn = async (values: SignInValues) => {
 
   const { email } = parsed.data;
 
-  if (await isUnverifiedAccountOverCodeLimit(email)) {
-    return { error: TOO_MANY_CODES_ERROR, needsCode: false };
-  }
-
   const { error } = await auth.signIn.email(parsed.data);
 
   if (error?.code === "email_not_confirmed") {
-    await countEmailCodeRequest(email, "verify_email");
+    const { error: sendError } = await sendVerificationCode(email);
+
+    if (sendError !== null) {
+      return { error: sendError, needsCode: false };
+    }
+
     await rememberCodeEmail(VERIFY_EMAIL_COOKIE, email);
 
     return { error: null, needsCode: true };
@@ -188,20 +200,9 @@ export const verifyEmail = async (values: VerifyEmailValues) => {
 export const resendVerificationCode = async () => {
   const email = await getCodeEmail(VERIFY_EMAIL_COOKIE);
 
-  if (email === null) {
-    return { error: GENERIC_ERROR };
-  }
-
-  if (!(await countEmailCodeRequest(email, "verify_email"))) {
-    return { error: TOO_MANY_CODES_ERROR };
-  }
-
-  const { error } = await auth.emailOtp.sendVerificationOtp({
-    email,
-    type: "email-verification",
-  });
-
-  return { error: error === null ? null : SEND_CODE_ERROR };
+  return email === null
+    ? { error: GENERIC_ERROR }
+    : await sendVerificationCode(email);
 };
 
 /**
