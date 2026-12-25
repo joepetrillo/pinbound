@@ -2,37 +2,91 @@
 
 import { env } from "node:process";
 
+import {
+  countEmailCodeRequest,
+  isUnverifiedAccountOverCodeLimit,
+} from "@pinbound/db/queries/email-codes";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 
-import { PENDING_EMAIL_COOKIE, getPendingEmail } from "./user-queries";
+import {
+  RESET_EMAIL_COOKIE,
+  VERIFY_EMAIL_COOKIE,
+  getCodeEmail,
+} from "./user-queries";
+import type { CodeEmailCookie } from "./user-queries";
+import { DASHBOARD_PATH, SETUP_PATH, SIGN_IN_PATH } from "./user-routes";
 import {
   GENERIC_ERROR,
+  forgotPasswordSchema,
+  resetPasswordSchema,
   signInSchema,
   signUpSchema,
   verifyEmailSchema,
 } from "./user-schemas";
 import type {
+  ForgotPasswordValues,
+  ResetPasswordValues,
   SignInValues,
   SignUpValues,
   VerifyEmailValues,
 } from "./user-schemas";
 
-const PENDING_EMAIL_MAX_AGE_SECONDS = 60 * 60;
+const CODE_EMAIL_MAX_AGE_SECONDS = 60 * 60;
+const TOO_MANY_REQUESTS_STATUS = 429;
 const FIRST_SERVER_ERROR_STATUS = 500;
 
-const rememberPendingEmail = async (email: string) => {
+const TOO_MANY_TRIES_ERROR = "Too many tries. Wait a minute, then try again.";
+
+const TOO_MANY_CODES_ERROR =
+  "You’ve asked for too many codes. Try again in an hour.";
+
+const SEND_CODE_ERROR = "Couldn’t send a new code. Try again soon.";
+
+const rememberCodeEmail = async (cookie: CodeEmailCookie, email: string) => {
   const cookieStore = await cookies();
 
-  cookieStore.set(PENDING_EMAIL_COOKIE, email, {
+  cookieStore.set(cookie, email, {
     httpOnly: true,
-    maxAge: PENDING_EMAIL_MAX_AGE_SECONDS,
+    maxAge: CODE_EMAIL_MAX_AGE_SECONDS,
     path: "/auth",
     sameSite: "lax",
     secure: env.NODE_ENV === "production",
   });
+};
+
+const forgetCodeEmail = async (cookie: CodeEmailCookie) => {
+  const cookieStore = await cookies();
+
+  cookieStore.delete({ name: cookie, path: "/auth" });
+};
+
+const getCodeError = (status: number) => {
+  if (status === TOO_MANY_REQUESTS_STATUS) {
+    return TOO_MANY_TRIES_ERROR;
+  }
+
+  return status >= FIRST_SERVER_ERROR_STATUS
+    ? GENERIC_ERROR
+    : "That code is wrong or has expired. Try again or get a new one.";
+};
+
+const getSignInError = ({
+  code,
+  status,
+}: {
+  code?: string;
+  status: number;
+}) => {
+  if (status === TOO_MANY_REQUESTS_STATUS) {
+    return TOO_MANY_TRIES_ERROR;
+  }
+
+  return code === "invalid_credentials"
+    ? "Wrong email or password."
+    : GENERIC_ERROR;
 };
 
 /**
@@ -46,23 +100,26 @@ export const signIn = async (values: SignInValues) => {
     return { error: GENERIC_ERROR, needsCode: false };
   }
 
+  const { email } = parsed.data;
+
+  if (await isUnverifiedAccountOverCodeLimit(email)) {
+    return { error: TOO_MANY_CODES_ERROR, needsCode: false };
+  }
+
   const { error } = await auth.signIn.email(parsed.data);
 
   if (error?.code === "email_not_confirmed") {
-    await rememberPendingEmail(parsed.data.email);
+    await countEmailCodeRequest(email, "verify_email");
+    await rememberCodeEmail(VERIFY_EMAIL_COOKIE, email);
 
     return { error: null, needsCode: true };
   }
 
   if (error !== null) {
-    return {
-      needsCode: false,
-      error:
-        error.code === "invalid_credentials"
-          ? "Wrong email or password."
-          : GENERIC_ERROR,
-    };
+    return { error: getSignInError(error), needsCode: false };
   }
+
+  await forgetCodeEmail(VERIFY_EMAIL_COOKIE);
 
   return { error: null, needsCode: false };
 };
@@ -80,6 +137,12 @@ export const signUp = async (values: SignUpValues) => {
     return { error: GENERIC_ERROR, needsCode: false };
   }
 
+  const { email } = parsed.data;
+
+  if (!(await countEmailCodeRequest(email, "verify_email"))) {
+    return { error: TOO_MANY_CODES_ERROR, needsCode: false };
+  }
+
   const { data, error } = await auth.signUp.email(parsed.data);
 
   if (error !== null) {
@@ -92,16 +155,16 @@ export const signUp = async (values: SignUpValues) => {
   const needsCode = data.token === null;
 
   if (needsCode) {
-    await rememberPendingEmail(parsed.data.email);
+    await rememberCodeEmail(VERIFY_EMAIL_COOKIE, email);
   }
 
   return { error: null, needsCode };
 };
 
-/** Returns the message to show, or null once verified and signed in. */
+/** Signs the account in and opens club setup, or returns the message to show. */
 export const verifyEmail = async (values: VerifyEmailValues) => {
   const parsed = verifyEmailSchema.safeParse(values);
-  const email = await getPendingEmail();
+  const email = await getCodeEmail(VERIFY_EMAIL_COOKIE);
 
   if (!parsed.success || email === null) {
     return { error: GENERIC_ERROR };
@@ -112,24 +175,25 @@ export const verifyEmail = async (values: VerifyEmailValues) => {
     otp: parsed.data.code,
   });
 
-  if (error === null) {
-    return { error: null };
+  if (error !== null) {
+    return { error: getCodeError(error.status) };
   }
 
-  return {
-    error:
-      error.status >= FIRST_SERVER_ERROR_STATUS
-        ? GENERIC_ERROR
-        : "That code is wrong or has expired. Try again or get a new one.",
-  };
+  await forgetCodeEmail(VERIFY_EMAIL_COOKIE);
+
+  return redirect(SETUP_PATH);
 };
 
 /** Returns the message to show, or null once a new code is on its way. */
-export const resendCode = async () => {
-  const email = await getPendingEmail();
+export const resendVerificationCode = async () => {
+  const email = await getCodeEmail(VERIFY_EMAIL_COOKIE);
 
   if (email === null) {
     return { error: GENERIC_ERROR };
+  }
+
+  if (!(await countEmailCodeRequest(email, "verify_email"))) {
+    return { error: TOO_MANY_CODES_ERROR };
   }
 
   const { error } = await auth.emailOtp.sendVerificationOtp({
@@ -137,9 +201,66 @@ export const resendCode = async () => {
     type: "email-verification",
   });
 
-  return {
-    error: error === null ? null : "Couldn’t send a new code. Try again soon.",
-  };
+  return { error: error === null ? null : SEND_CODE_ERROR };
+};
+
+/**
+ * Returns the message to show, or null once a code was asked for. An email
+ * without an account gets the same answer, so this never reveals who has one.
+ */
+export const forgotPassword = async (values: ForgotPasswordValues) => {
+  const parsed = forgotPasswordSchema.safeParse(values);
+
+  if (!parsed.success) {
+    return { error: GENERIC_ERROR };
+  }
+
+  const { email } = parsed.data;
+
+  if (!(await countEmailCodeRequest(email, "reset_password"))) {
+    return { error: TOO_MANY_CODES_ERROR };
+  }
+
+  const { error } = await auth.emailOtp.sendVerificationOtp({
+    email,
+    type: "forget-password",
+  });
+
+  if (error !== null) {
+    return { error: SEND_CODE_ERROR };
+  }
+
+  await rememberCodeEmail(RESET_EMAIL_COOKIE, email);
+
+  return { error: null };
+};
+
+/** Saves the new password and signs in, or returns the message to show. */
+export const resetPassword = async (values: ResetPasswordValues) => {
+  const parsed = resetPasswordSchema.safeParse(values);
+  const email = await getCodeEmail(RESET_EMAIL_COOKIE);
+
+  if (!parsed.success || email === null) {
+    return { error: GENERIC_ERROR };
+  }
+
+  const { code, password } = parsed.data;
+
+  const { error } = await auth.emailOtp.resetPassword({
+    email,
+    password,
+    otp: code,
+  });
+
+  if (error !== null) {
+    return { error: getCodeError(error.status) };
+  }
+
+  await forgetCodeEmail(RESET_EMAIL_COOKIE);
+
+  const { error: signInError } = await auth.signIn.email({ email, password });
+
+  return redirect(signInError === null ? DASHBOARD_PATH : SIGN_IN_PATH);
 };
 
 export const signOut = async () => {

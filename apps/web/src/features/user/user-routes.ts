@@ -3,6 +3,8 @@ import { z } from "zod";
 export const SIGN_IN_PATH = "/auth/sign-in";
 export const SIGN_UP_PATH = "/auth/sign-up";
 export const VERIFY_EMAIL_PATH = "/auth/verify-email";
+export const FORGOT_PASSWORD_PATH = "/auth/forgot-password";
+export const RESET_PASSWORD_PATH = "/auth/reset-password";
 export const SETUP_PATH = "/setup";
 export const DASHBOARD_PATH = "/dashboard";
 

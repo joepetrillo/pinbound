@@ -67,7 +67,7 @@ Use Server Components for reads, server-side authorization for every club operat
 | Route | Scope |
 | --- | --- |
 | `/` and `/home` | Existing landing page. `/` sends signed-in staff to the dashboard and `/home` doesn't. Add a rate-limited three-minute Pinecrest call, condition controls, simulated SMS preview and post-call summary. |
-| `/auth/sign-in`, `/auth/sign-up` and `/auth/verify-email` | Built |
+| `/auth/sign-in`, `/auth/sign-up`, `/auth/verify-email`, `/auth/forgot-password` and `/auth/reset-password` | Built |
 | `/setup` | Built. Names the club and its courses on first use |
 | `/dashboard` | Status updates in a few seconds, call metrics and a staff test call |
 | `/dashboard/calls` and `/dashboard/calls/[callId]` | History, transcripts, latency, knowledge gaps and staff-reviewed FAQ suggestions |
@@ -109,7 +109,7 @@ The MVP is one demo club that a golfer can really call. The agent answers, trans
 - [ ] **9. Launch.** Browser tests, error alerts, measured call latency and the `pinbound.golf` domain.
   - Move off Vercel's Hobby plan before any commercial use.
 
-**Before real customers sign up:** limit how often a new email code can be requested. Neon cancels a code after three wrong guesses, but doesn't limit new codes. Its public sign-in service accepts the same requests, so a limit only in this app isn't enough. Until that's solved, keep sign-up for testing.
+**Before real customers sign up:** limit email codes at Neon too. This app allows five an hour for each address, and Neon cancels a code after three wrong guesses. But Neon's public sign-in service accepts the same requests, and it only makes people wait a few seconds after several quick ones. Closing that gap means sending the emails ourselves through a Neon webhook. Until then, keep sign-up for testing.
 
 ## 7. After the MVP
 

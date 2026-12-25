@@ -1,13 +1,16 @@
 import { redirect } from "next/navigation";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { getPendingEmail } from "@/features/user/user-queries";
+import {
+  VERIFY_EMAIL_COOKIE,
+  getCodeEmail,
+} from "@/features/user/user-queries";
 import { SIGN_IN_PATH } from "@/features/user/user-routes";
 
 import { VerifyEmailForm } from "./verify-email-form";
 
 export const VerifyEmail = async () => {
-  const email = await getPendingEmail();
+  const email = await getCodeEmail(VERIFY_EMAIL_COOKIE);
 
   if (email === null) {
     redirect(SIGN_IN_PATH);

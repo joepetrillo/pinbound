@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { signIn } from "@/features/user/user-actions";
 import {
+  FORGOT_PASSWORD_PATH,
   SIGN_UP_PATH,
   VERIFY_EMAIL_PATH,
   postSignInPathSchema,
@@ -120,6 +121,9 @@ export const SignInForm = () => {
             {isPending && <Spinner data-icon="inline-start" />}
             Sign in
           </Button>
+          <FieldDescription className="text-center">
+            <Link href={FORGOT_PASSWORD_PATH}>Forgot your password?</Link>
+          </FieldDescription>
           <FieldDescription className="text-center">
             Don’t have an account? <Link href={SIGN_UP_PATH}>Sign up</Link>
           </FieldDescription>

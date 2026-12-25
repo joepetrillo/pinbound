@@ -86,12 +86,15 @@ flowchart LR
 | `/home` | Landing page | Landing page with a Dashboard button |
 | `/auth/sign-in` and `/auth/sign-up` | Form | Redirects to `/dashboard` |
 | `/auth/verify-email` | Asks for the emailed code | Redirects to `/dashboard` |
+| `/auth/forgot-password` and `/auth/reset-password` | Emails a code, then takes a new password | Redirects to `/dashboard` |
 | `/setup` | Redirects to sign-in | Names the club and its courses, once |
 | `/dashboard` and below | Redirects to sign-in, then back | Dashboard, or `/setup` before there's a club |
 
 [proxy.ts](apps/web/src/proxy.ts) makes these redirects before a page renders. It's a shortcut, not the security check. Dashboard reads and actions must also call `requireClub` from [club-queries.ts](apps/web/src/features/club/club-queries.ts), and load only rows with that club's ID.
 
-Each Neon branch has its own users and Auth URL. Vercel production uses the Neon `production` branch. Local development and Vercel previews use `dev`. Neon Auth rejects sign-ins from sites it doesn't know, so add each new preview or production address to that branch's trusted domains. The Auth settings also decide whether new accounts must verify their email. The app works with that setting on or off.
+Each Neon branch has its own users and Auth URL. Vercel production uses the Neon `production` branch. Local development and Vercel previews use `dev`. Neon Auth rejects sign-ins from sites it doesn't know, so add each new preview or production address to that branch's trusted domains. The Auth settings also decide whether new accounts must verify their email. The app works with that setting on or off. Turn on `revoke_sessions_on_password_reset` for each branch, so a new password signs out every other device.
+
+Each email address can ask for five verification codes and five password reset codes an hour. [email-codes.ts](packages/db/src/queries/email-codes.ts) counts them.
 
 ## Clubs and courses
 
