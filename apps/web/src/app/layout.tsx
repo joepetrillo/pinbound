@@ -36,7 +36,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       suppressHydrationWarning
       lang="en"
-      className={cn("antialiased", "overflow-y-scroll", allo.variable)}
+      className={cn(
+        "antialiased",
+        "overflow-y-scroll overscroll-y-none",
+        allo.variable
+      )}
     >
       <body>
         <div className="isolate">
