@@ -3,6 +3,7 @@ import { and, eq, lt, sql } from "drizzle-orm";
 import { getDb } from "../client.ts";
 import { emailCodeRequests } from "../schema.ts";
 
+const LOCK_NAME = "email_code_requests";
 const MAX_PER_PERSON = 5;
 const MAX_PER_EMAIL = 15;
 const MAX_PER_IP_ADDRESS = 20;
@@ -19,6 +20,9 @@ type EmailCodeRequest = Pick<
  * One person gets five codes for an email. The email's own limit is higher, so
  * a stranger can't use up the owner's codes from a single IP address. Requests
  * past the first five don't count towards the wider limits.
+ *
+ * The lock makes requests wait their turn, so several at once can't all see a
+ * total that's still under the limit.
  */
 export const countEmailCodeRequest = async ({
   ipAddress,
@@ -30,7 +34,8 @@ export const countEmailCodeRequest = async ({
   const { requestCount } = emailCodeRequests;
   const total = sql<number>`sum(least(${requestCount}, ${MAX_PER_PERSON}))::int`;
 
-  const [, byPerson, byEmail, byIpAddress] = await db.batch([
+  const [, ...results] = await db.batch([
+    db.execute(sql`select pg_advisory_xact_lock(hashtext(${LOCK_NAME}))`),
     db
       .delete(emailCodeRequests)
       .where(
@@ -62,6 +67,8 @@ export const countEmailCodeRequest = async ({
       .from(emailCodeRequests)
       .where(eq(emailCodeRequests.ipAddress, ipAddress)),
   ]);
+
+  const [, byPerson, byEmail, byIpAddress] = results;
 
   const limits = [
     { max: MAX_PER_PERSON, rows: byPerson },
