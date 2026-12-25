@@ -5,10 +5,10 @@
   "type": "module",
   "exports": {
     "./client": "./src/client.ts",
-    "./demo-course-data": "./src/demo-course-data.ts",
+    "./demo-club-data": "./src/demo-club-data.ts",
     "./queries/callback-tickets": "./src/queries/callback-tickets.ts",
     "./queries/calls": "./src/queries/calls.ts",
-    "./queries/courses": "./src/queries/courses.ts",
+    "./queries/clubs": "./src/queries/clubs.ts",
     "./schema": "./src/schema.ts"
   },
   "scripts": {

@@ -25,17 +25,17 @@ const evaluateSendBookingLinkPolicy = (
   rawArgs: ToolCall["args"],
   state: LiveCallState
 ) => {
-  const course = state.courseContext;
+  const club = state.clubContext;
 
   if (
-    course === null ||
-    course.bookingUrl === null ||
-    course.bookingUrl.trim().length === 0
+    club === null ||
+    club.bookingUrl === null ||
+    club.bookingUrl.trim().length === 0
   ) {
     return blockDecision(
       toolCallId,
       "send_booking_link_sms",
-      "No online booking URL is configured for this course. Offer to take a callback message instead."
+      "No online booking URL is configured for this club. Offer to take a callback message instead."
     );
   }
 
@@ -79,8 +79,8 @@ const evaluateSendBookingLinkPolicy = (
 
   return {
     toolCallId,
-    bookingUrl: course.bookingUrl,
-    courseName: course.name,
+    bookingUrl: club.bookingUrl,
+    clubName: club.name,
     phoneNumber: normalizedPhone,
     reason: shouldSimulate
       ? "Simulated booking link SMS approved for browser demo or test mode."
@@ -95,7 +95,7 @@ const evaluateTransferPolicy = (
   rawArgs: ToolCall["args"],
   state: LiveCallState
 ) => {
-  const course = state.courseContext;
+  const club = state.clubContext;
   const parsed = transferToProShopSchema.safeParse(rawArgs);
 
   const callerReason =
@@ -120,14 +120,14 @@ const evaluateTransferPolicy = (
   }
 
   const normalizedTransferPhone = normalizePhoneToE164(
-    course?.transferPhone ?? null
+    club?.transferPhone ?? null
   );
 
   if (normalizedTransferPhone === null) {
     return blockDecision(
       toolCallId,
       "transfer_to_pro_shop",
-      "No direct pro shop transfer line is configured for this course. Offer to take a callback message so staff can return their call shortly."
+      "No direct pro shop transfer line is configured for this club. Offer to take a callback message so staff can return their call shortly."
     );
   }
 

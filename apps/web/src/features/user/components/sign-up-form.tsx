@@ -17,7 +17,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { signUp } from "@/features/user/user-actions";
-import { DASHBOARD_PATH, SIGN_IN_PATH } from "@/features/user/user-routes";
+import {
+  SETUP_PATH,
+  SIGN_IN_PATH,
+  VERIFY_EMAIL_PATH,
+} from "@/features/user/user-routes";
 import { GENERIC_ERROR, signUpSchema } from "@/features/user/user-schemas";
 import type { SignUpValues } from "@/features/user/user-schemas";
 
@@ -44,7 +48,7 @@ export const SignUpForm = () => {
   const handleValid = (values: SignUpValues) => {
     startTransition(async () => {
       try {
-        const { error } = await signUp(values);
+        const { error, needsCode } = await signUp(values);
 
         if (error !== null) {
           setError("root", { message: error });
@@ -53,7 +57,7 @@ export const SignUpForm = () => {
         }
 
         startTransition(() => {
-          router.push(DASHBOARD_PATH);
+          router.push(needsCode ? VERIFY_EMAIL_PATH : SETUP_PATH);
         });
       } catch {
         setError("root", { message: GENERIC_ERROR });

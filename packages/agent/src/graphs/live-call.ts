@@ -3,15 +3,12 @@ import type { ToolMessage } from "@langchain/core/messages";
 import { END, START, StateGraph } from "@langchain/langgraph";
 import type { BaseCheckpointSaver } from "@langchain/langgraph";
 import {
-  fetchFreshDailyStatus,
-  loadCourseContextById,
-} from "@pinbound/db/queries/courses";
-import type { CallActions, CourseContext } from "@pinbound/shared/types";
+  fetchClubCourses,
+  loadClubContextById,
+} from "@pinbound/db/queries/clubs";
+import type { CallActions, ClubContext } from "@pinbound/shared/types";
 
-import {
-  applyDemoOverrides,
-  isShopOpenNow,
-} from "../domain/hours-and-phone.ts";
+import { isShopOpenNow } from "../domain/hours-and-phone.ts";
 import { evaluateToolCallPolicy } from "../domain/policy-guard.ts";
 import { buildVoiceSystemPrompt } from "../domain/prompts.ts";
 import {
@@ -28,7 +25,7 @@ import type { GuardDecision, LiveCallState, LiveCallUpdate } from "./state.ts";
 export interface CreateLiveCallGraphOptions {
   model?: string;
   checkpointer?: BaseCheckpointSaver;
-  refreshDailyStatusFromDb?: boolean;
+  refreshCoursesFromDb?: boolean;
   persistCallbacks?: boolean;
 }
 
@@ -83,75 +80,52 @@ export const createLiveCallGraph = async (
       })
     : baseModel.bindTools(LIVE_CALL_TOOLS);
 
-  const refreshDailyStatusFromDb = options.refreshDailyStatusFromDb ?? true;
+  const refreshCoursesFromDb = options.refreshCoursesFromDb ?? true;
   const persistCallbacks = options.persistCallbacks ?? true;
 
   const hydrateContext = async (state: LiveCallState) => {
-    let courseContext: CourseContext | null = state.courseContext;
+    let clubContext: ClubContext | null = state.clubContext;
 
-    if (courseContext === null && state.courseId.length > 0) {
-      courseContext = await loadCourseContextById(state.courseId);
+    if (clubContext === null && state.clubId.length > 0) {
+      clubContext = await loadClubContextById(state.clubId);
     } else if (
-      courseContext !== null &&
-      refreshDailyStatusFromDb &&
-      state.courseId.length > 0
+      clubContext !== null &&
+      refreshCoursesFromDb &&
+      state.clubId.length > 0
     ) {
-      const freshStatus = await fetchFreshDailyStatus(state.courseId);
-
-      if (freshStatus !== null) {
-        courseContext = {
-          ...courseContext,
-          dailyStatus: freshStatus,
-        };
-      }
+      clubContext = {
+        ...clubContext,
+        courses: await fetchClubCourses(state.clubId),
+      };
     }
 
-    if (courseContext === null) {
+    if (clubContext === null) {
       return {
-        shopHoursSummary: "Course profile not loaded.",
+        shopHoursSummary: "Club profile not loaded.",
         shopOpen: false,
       } satisfies LiveCallUpdate;
     }
 
-    const effectiveStatus = applyDemoOverrides(
-      courseContext.dailyStatus,
-      state.demoOverrides
-    );
-
     const now = state.nowIso === null ? new Date() : new Date(state.nowIso);
 
     const openCheck = isShopOpenNow(
-      courseContext.hours,
-      courseContext.timezone,
-      effectiveStatus,
+      clubContext.hours,
+      clubContext.timezone,
+      clubContext.courses.some(({ dailyStatus }) => dailyStatus.isOpen),
       state.demoOverrides,
       now
     );
 
     return {
-      courseContext,
-      courseId: courseContext.id,
+      clubContext,
+      clubId: clubContext.id,
       shopHoursSummary: openCheck.reason,
       shopOpen: openCheck.isOpen,
     } satisfies LiveCallUpdate;
   };
 
   const voiceResponder = async (state: LiveCallState) => {
-    const effectiveStatus =
-      state.courseContext === null
-        ? {
-            aerification: false,
-            cartPathOnly: false,
-            frostDelay: false,
-            isOpen: false,
-            updatedAt: new Date().toISOString(),
-          }
-        : applyDemoOverrides(
-            state.courseContext.dailyStatus,
-            state.demoOverrides
-          );
-
-    const systemPrompt = buildVoiceSystemPrompt(state, effectiveStatus);
+    const systemPrompt = buildVoiceSystemPrompt(state);
 
     const response = await modelWithTools.invoke([
       new SystemMessage(systemPrompt),

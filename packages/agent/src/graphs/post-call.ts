@@ -3,10 +3,10 @@ import { env } from "node:process";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { saveCallAnalysis } from "@pinbound/db/queries/calls";
-import { loadCourseContextById } from "@pinbound/db/queries/courses";
+import { loadClubContextById } from "@pinbound/db/queries/clubs";
 import { CALL_INTENTS, CALL_SENTIMENTS } from "@pinbound/shared/types";
 import type {
-  CourseContext,
+  ClubContext,
   KnowledgeGap,
   TranscriptTurn,
 } from "@pinbound/shared/types";
@@ -43,11 +43,11 @@ export const PostCallStateAnnotation = Annotation.Root({
     default: () => null,
     reducer: replaceValue,
   }),
-  courseContext: Annotation<CourseContext | null>({
+  clubContext: Annotation<ClubContext | null>({
     default: () => null,
     reducer: replaceValue,
   }),
-  courseId: Annotation<string>({
+  clubId: Annotation<string>({
     default: () => "",
     reducer: replaceValue,
   }),
@@ -189,15 +189,15 @@ export const createPostCallGraph = async (
   );
 
   const analyzeTranscript = async (state: PostCallState) => {
-    let { courseContext } = state;
+    let { clubContext } = state;
 
-    if (courseContext === null && state.courseId.length > 0) {
-      courseContext = await loadCourseContextById(state.courseId);
+    if (clubContext === null && state.clubId.length > 0) {
+      clubContext = await loadClubContextById(state.clubId);
     }
 
     if (state.transcript.length === 0) {
       return {
-        courseContext,
+        clubContext,
         analysis: {
           knowledgeGaps: [],
           primaryIntent: "other",
@@ -207,14 +207,18 @@ export const createPostCallGraph = async (
       } satisfies PostCallUpdate;
     }
 
-    const courseName = courseContext?.name ?? "Golf Course Pro Shop";
+    const clubName = clubContext?.name ?? "Golf Club Pro Shop";
+
+    const courseNames =
+      clubContext?.courses.map(({ name }) => name).join(", ") ?? "Unknown";
 
     const faqList =
-      courseContext !== null && courseContext.faqs.length > 0
-        ? courseContext.faqs.map((faq) => `- ${faq.question}`).join("\n")
+      clubContext !== null && clubContext.faqs.length > 0
+        ? clubContext.faqs.map((faq) => `- ${faq.question}`).join("\n")
         : "None listed";
 
-    const promptBody = `Course: ${courseName}
+    const promptBody = `Club: ${clubName}
+Courses: ${courseNames}
 Existing FAQ Topics:
 ${faqList}
 
@@ -228,7 +232,7 @@ ${formatTranscriptForAnalysis(state.transcript)}`;
 
     return {
       analysis,
-      courseContext,
+      clubContext,
     } satisfies PostCallUpdate;
   };
 

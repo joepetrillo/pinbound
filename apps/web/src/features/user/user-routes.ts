@@ -2,6 +2,8 @@ import { z } from "zod";
 
 export const SIGN_IN_PATH = "/auth/sign-in";
 export const SIGN_UP_PATH = "/auth/sign-up";
+export const VERIFY_EMAIL_PATH = "/auth/verify-email";
+export const SETUP_PATH = "/setup";
 export const DASHBOARD_PATH = "/dashboard";
 
 const PLACEHOLDER_ORIGIN = "http://localhost";

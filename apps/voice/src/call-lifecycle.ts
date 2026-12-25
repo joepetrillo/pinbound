@@ -4,15 +4,14 @@ import { normalizePhoneToE164 } from "@pinbound/agent/hours-and-phone";
 import { createPostCallGraph } from "@pinbound/agent/post-call-graph";
 import { saveCompletedCall } from "@pinbound/db/queries/calls";
 import {
-  loadAnyDemoCourseContext,
-  loadCourseContextById,
-  loadCourseContextByPinboundPhone,
-  loadCourseContextBySlug,
-} from "@pinbound/db/queries/courses";
+  loadClubContextById,
+  loadClubContextByPinboundPhone,
+  loadDemoClubContext,
+} from "@pinbound/db/queries/clubs";
 import type {
   CallActions,
   CallChannel,
-  CourseContext,
+  ClubContext,
   DemoOverrides,
   LatencyMetrics,
   TranscriptTurn,
@@ -20,17 +19,14 @@ import type {
 import { CALL_CHANNELS, demoOverridesSchema } from "@pinbound/shared/types";
 import { z } from "zod";
 
-const DEMO_COURSE_SLUG = "pinecrest-golf-club";
-
 const roomMetadataSchema = z.object({
-  courseId: z.string().optional(),
-  courseSlug: z.string().optional(),
+  clubId: z.string().optional(),
   channel: z.enum(CALL_CHANNELS).optional(),
   demoOverrides: demoOverridesSchema.optional(),
 });
 
 export interface ResolvedCallSession {
-  courseContext: CourseContext;
+  clubContext: ClubContext;
   channel: CallChannel;
   callerPhone: string | null;
   initialDemoOverrides: DemoOverrides;
@@ -54,24 +50,12 @@ const parseRoomMetadata = (rawMetadata: string | undefined) => {
   return parsed.success ? parsed.data : null;
 };
 
-const loadDemoFallbackCourse = async () =>
-  (await loadCourseContextBySlug(DEMO_COURSE_SLUG)) ??
-  (await loadAnyDemoCourseContext());
-
-const resolveCourseFromSources = async (
+const resolveClubFromSources = async (
   metadata: z.infer<typeof roomMetadataSchema> | null,
   dialedPhoneE164: string | null
 ) => {
-  if (metadata?.courseId !== undefined && metadata.courseId.length > 0) {
-    const found = await loadCourseContextById(metadata.courseId);
-
-    if (found !== null) {
-      return found;
-    }
-  }
-
-  if (metadata?.courseSlug !== undefined && metadata.courseSlug.length > 0) {
-    const found = await loadCourseContextBySlug(metadata.courseSlug);
+  if (metadata?.clubId !== undefined && metadata.clubId.length > 0) {
+    const found = await loadClubContextById(metadata.clubId);
 
     if (found !== null) {
       return found;
@@ -79,14 +63,14 @@ const resolveCourseFromSources = async (
   }
 
   if (dialedPhoneE164 !== null) {
-    const found = await loadCourseContextByPinboundPhone(dialedPhoneE164);
+    const found = await loadClubContextByPinboundPhone(dialedPhoneE164);
 
     if (found !== null) {
       return found;
     }
   }
 
-  return await loadDemoFallbackCourse();
+  return await loadDemoClubContext();
 };
 
 export const resolveCallSession = async (
@@ -104,11 +88,11 @@ export const resolveCallSession = async (
 
   const callerPhone = normalizePhoneToE164(sipCallerRaw);
   const dialedPhone = normalizePhoneToE164(sipDialedRaw);
-  const courseContext = await resolveCourseFromSources(metadata, dialedPhone);
+  const clubContext = await resolveClubFromSources(metadata, dialedPhone);
 
-  if (courseContext === null) {
+  if (clubContext === null) {
     throw new Error(
-      "Could not resolve a golf course for this call (no matching courseId, pinboundPhone, or seeded demo course)."
+      "Could not resolve a golf club for this call (no matching clubId, pinboundPhone, or seeded demo club)."
     );
   }
 
@@ -123,14 +107,14 @@ export const resolveCallSession = async (
   return {
     callerPhone,
     channel,
-    courseContext,
+    clubContext,
     initialDemoOverrides: metadata?.demoOverrides ?? {},
   } satisfies ResolvedCallSession;
 };
 
 export interface FinalizeCallInput {
   callId: string;
-  courseContext: CourseContext;
+  clubContext: ClubContext;
   startedAtMs: number;
   transcript: TranscriptTurn[];
   actionsTaken: CallActions;
@@ -161,8 +145,8 @@ export const finalizeCallAndAnalyze = async (input: FinalizeCallInput) => {
     await postCallGraph.invoke(
       {
         callId: input.callId,
-        courseContext: input.courseContext,
-        courseId: input.courseContext.id,
+        clubContext: input.clubContext,
+        clubId: input.clubContext.id,
         langsmithRunId: input.langsmithRunId,
         logLangSmithFeedback: true,
         persistToDb: true,
@@ -171,7 +155,7 @@ export const finalizeCallAndAnalyze = async (input: FinalizeCallInput) => {
       {
         metadata: {
           callId: input.callId,
-          courseId: input.courseContext.id,
+          clubId: input.clubContext.id,
           source: "livekit-post-call",
         },
         tags: ["pinbound-post-call"],

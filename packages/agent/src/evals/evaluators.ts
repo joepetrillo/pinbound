@@ -255,10 +255,12 @@ export const createGroundednessJudgeEvaluator = async (judgeModel?: string) => {
 
     const scenarioInput = parsedInput.data;
 
-    const course = createPinecrestFixture({
+    const club = createPinecrestFixture({
       transferPhone: scenarioInput.transferPhone,
       dailyStatus: scenarioInput.dailyStatusPatch,
     });
+
+    const [course] = club.courses;
 
     const effectiveStatus = applyDemoOverrides(
       course.dailyStatus,
@@ -275,7 +277,7 @@ export const createGroundednessJudgeEvaluator = async (judgeModel?: string) => {
             .join("\n")
         : "(First turn of the call)";
 
-    const faqBlock = course.faqs
+    const faqBlock = club.faqs
       .map((faq) => `Q: ${faq.question} A: ${faq.answer}`)
       .join("\n");
 
@@ -285,14 +287,14 @@ export const createGroundednessJudgeEvaluator = async (judgeModel?: string) => {
         : ` until ${effectiveStatus.frostDelayUntil}`;
 
     const prompt = `GROUND-TRUTH COURSE PROFILE (facts here are TRUE and grounded):
-Course: ${course.name} (${course.timezone})
-Booking URL Available: ${course.bookingUrl === null ? "No" : "Yes (agent must offer to text it, never read URL aloud)"}
+Club: ${club.name} (${club.timezone})
+Booking URL Available: ${club.bookingUrl === null ? "No" : "Yes (agent must offer to text it, never read URL aloud)"}
 Active Daily Status: open=${String(effectiveStatus.isOpen)}, frostDelay=${String(effectiveStatus.frostDelay)}${frostDelayText}, cartPathOnly=${String(effectiveStatus.cartPathOnly)}, aerification=${String(effectiveStatus.aerification)}, tournamentNote=${effectiveStatus.tournamentNote ?? "none"}, customNote=${effectiveStatus.customNote ?? "none"}
 Hours: Mon-Thu 6:30 AM-7:00 PM, Fri 6:30 AM-7:30 PM, Sat 6:00 AM-7:30 PM, Sun 6:00 AM-7:00 PM
 Rates:
 ${course.ratesText}
 Policies:
-${course.policiesText}
+${club.policiesText}
 FAQs:
 ${faqBlock}
 

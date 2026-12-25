@@ -1,34 +1,57 @@
 import { defineRelations } from "drizzle-orm";
 
-import { callbackTickets, calls, courseFaqs, courses } from "./schema.ts";
+import {
+  callbackTickets,
+  calls,
+  clubMembers,
+  clubs,
+  courseFaqs,
+  courses,
+} from "./schema.ts";
 
 export const relations = defineRelations(
-  { callbackTickets, calls, courseFaqs, courses },
+  { callbackTickets, calls, clubMembers, clubs, courseFaqs, courses },
   (r) => ({
-    courses: {
+    clubs: {
+      courses: r.many.courses(),
+      members: r.many.clubMembers(),
       faqs: r.many.courseFaqs(),
       calls: r.many.calls(),
       callbackTickets: r.many.callbackTickets(),
     },
+    clubMembers: {
+      club: r.one.clubs({
+        from: r.clubMembers.clubId,
+        to: r.clubs.id,
+        optional: false,
+      }),
+    },
+    courses: {
+      club: r.one.clubs({
+        from: r.courses.clubId,
+        to: r.clubs.id,
+        optional: false,
+      }),
+    },
     courseFaqs: {
-      course: r.one.courses({
-        from: r.courseFaqs.courseId,
-        to: r.courses.id,
+      club: r.one.clubs({
+        from: r.courseFaqs.clubId,
+        to: r.clubs.id,
         optional: false,
       }),
     },
     calls: {
-      course: r.one.courses({
-        from: r.calls.courseId,
-        to: r.courses.id,
+      club: r.one.clubs({
+        from: r.calls.clubId,
+        to: r.clubs.id,
         optional: false,
       }),
       callbackTickets: r.many.callbackTickets(),
     },
     callbackTickets: {
-      course: r.one.courses({
-        from: r.callbackTickets.courseId,
-        to: r.courses.id,
+      club: r.one.clubs({
+        from: r.callbackTickets.clubId,
+        to: r.clubs.id,
         optional: false,
       }),
       call: r.one.calls({

@@ -27,7 +27,7 @@ export interface TurnEffects {
 
 export interface LangGraphLlmOptions {
   graph: CompiledLiveCallGraph;
-  courseId: string;
+  clubId: string;
   callId: string;
   channel: CallChannel;
   callerPhone: string | null;
@@ -149,7 +149,7 @@ export class LangGraphLLMStream extends llm.LLMStream {
       callId,
       callerPhone,
       channel,
-      courseId,
+      clubId,
       getDemoOverrides,
       graph,
       onTurnEffects,
@@ -168,7 +168,7 @@ export class LangGraphLLMStream extends llm.LLMStream {
           callId,
           callerPhone,
           channel,
-          courseId,
+          clubId,
           demoOverrides: getDemoOverrides(),
           messages: [new HumanMessage(userText)],
         },
@@ -177,7 +177,7 @@ export class LangGraphLLMStream extends llm.LLMStream {
           metadata: {
             callId,
             channel,
-            courseId,
+            clubId,
             source: "livekit-voice",
           },
           runId: requestId,

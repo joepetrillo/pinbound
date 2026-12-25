@@ -16,7 +16,7 @@ export type OutboundPinboundEvent =
   | {
       type: "call_started";
       callId: string;
-      courseName: string;
+      clubName: string;
     }
   | {
       type: "demo_overrides_ack";

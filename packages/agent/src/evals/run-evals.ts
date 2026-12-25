@@ -293,14 +293,14 @@ const run = async () => {
   const liveGraph = await createLiveCallGraph({
     checkpointer,
     model: modelId,
-    refreshDailyStatusFromDb: false,
+    refreshCoursesFromDb: false,
     persistCallbacks: false,
   });
 
   const target = async (rawInputs: KVMap) => {
     const input = evalScenarioInputSchema.parse(rawInputs);
 
-    const courseContext = createPinecrestFixture({
+    const clubContext = createPinecrestFixture({
       transferPhone: input.transferPhone,
       dailyStatus: input.dailyStatusPatch,
     });
@@ -310,8 +310,8 @@ const run = async () => {
 
     const finalState = await liveGraph.invoke(
       {
-        courseContext,
-        courseId: courseContext.id,
+        clubContext,
+        clubId: clubContext.id,
         callId: null,
         channel: input.channel,
         callerPhone: input.callerPhone,

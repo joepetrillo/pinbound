@@ -7,6 +7,10 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import {
+  ClubName,
+  ClubNameSkeleton,
+} from "@/features/club/components/club-name";
+import {
   UserMenu,
   UserMenuSkeleton,
 } from "@/features/user/components/user-menu";
@@ -17,6 +21,11 @@ export default function DashboardLayout({
   return (
     <SidebarProvider>
       <DashboardSidebar
+        clubName={
+          <Suspense fallback={<ClubNameSkeleton />}>
+            <ClubName />
+          </Suspense>
+        }
         userMenu={
           <Suspense fallback={<UserMenuSkeleton />}>
             <UserMenu />

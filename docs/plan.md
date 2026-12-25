@@ -1,34 +1,35 @@
-# Pinbound V1 — Architecture and milestone plan
+# Pinbound plan
 
 Build a 24/7 voice receptionist for golf pro shops. Staff should be able to update daily conditions once, review calls and follow up on messages. Golfers should get accurate answers and a clear route to booking or staff.
 
-**Current milestone** — M1 through M3 are implemented. M4 is in progress. See the [README](../README.md) for setup, commands and the call flow.
+**Now:** accounts and clubs are built. Next is the first phone call to the demo club, [step 3](#6-path-to-the-first-mvp). See the [README](../README.md) for setup, commands and the call flow.
 
 ## 1. Stack and services
 
-| Layer | Current implementation | V1 target |
+| Layer | Current implementation | MVP target |
 | --- | --- | --- |
 | Workspace | TypeScript, Bun 1.4.5 workspaces and catalog, Ultracite with Oxlint and Oxfmt | Keep shared versions in the root catalog |
-| Web | Next.js 16 App Router, Cache Components, React 19, Tailwind 4, shadcn, landing page, Neon Auth sign-in and dashboard shell | Vercel, Neon Auth, staff dashboard and public demo |
+| Web | Next.js 16 App Router, Cache Components, React 19, Tailwind 4, shadcn, landing page, Neon Auth accounts, club setup and dashboard shell | Staff dashboard and public demo |
 | Voice | Node.js 24, LiveKit Agents, Deepgram Nova 3, Silero, Cartesia Sonic 3 | LiveKit Cloud worker and telephone calls |
 | Reasoning | LangGraph, Anthropic via LangChain, PostgresSaver, LangSmith | Trace each call across turns and audio events |
-| Data | Neon Postgres, Drizzle, four application tables | One course per organization and one owner in V1 |
+| Data | Neon Postgres, Drizzle, six application tables | Clubs with one or more courses, and one account per club |
 | Telephony | LiveKit SIP transfer helper, Twilio SMS client and simulated SMS previews | Verified inbound Twilio SIP trunk, transfers and live SMS |
 
 ## 2. Workspace and data ownership
 
 - [apps/voice](../apps/voice/src/main.ts) owns sessions, audio, interruptions, room events, transfer execution and call finalization.
-- [apps/web](../apps/web/src/app) serves the landing page, staff sign-in and the dashboard shell. Dashboard data and public calling interfaces remain planned.
+- [apps/web](../apps/web/src/app) serves the landing page, staff sign-in, club setup and the dashboard shell. Dashboard data and public calling interfaces remain planned.
 - [packages/agent](../packages/agent/src) contains domain logic, graphs, model and checkpoint infrastructure, tool definitions and executors, and evaluations.
 - [packages/db](../packages/db/src/schema.ts) owns the Drizzle schema, Neon HTTP client, migrations, seed script and Pinecrest demo data. Reads and writes live in [queries](../packages/db/src/queries), so apps and graphs don't build SQL themselves.
 - [packages/shared](../packages/shared/src/types.ts) holds the types used across workspaces and the [messages](../packages/shared/src/room-events.ts) the voice worker and browser exchange.
 
-The application tables are `courses`, `course_faqs`, `calls` and `callback_tickets`. The [Drizzle configuration](../packages/db/drizzle.config.ts) targets the public schema and excludes LangGraph's four checkpoint tables. Use the direct database connection for schema operations and checkpoint setup. Runtime Drizzle HTTP queries and the checkpointer's separate `pg.Pool` prefer the pooled URL.
+The application tables are `clubs`, `club_members`, `courses`, `course_faqs`, `calls` and `callback_tickets`. The [Drizzle configuration](../packages/db/drizzle.config.ts) targets the public schema and excludes LangGraph's four checkpoint tables. Use the direct database connection for schema operations and checkpoint setup. Runtime Drizzle HTTP queries and the checkpointer's separate `pg.Pool` prefer the pooled URL.
 
 ## 3. Product and telephony rules
 
-- V1 has no tee-sheet integration. Explain rates and policies, share posted conditions and offer the official booking link. Never promise availability or claim to have booked a tee time.
-- Courses keep their published `publicPhone`. Plan for unconditional or conditional forwarding to an assigned `pinboundPhone`. New courses can start with browser testing before a number is assigned.
+- The MVP has no tee-sheet integration. Explain rates and policies, share posted conditions and offer the official booking link. Never promise availability or claim to have booked a tee time.
+- A club has one or more courses that share a pro shop, phone numbers, hours, policies and booking link. Rates and daily conditions belong to each course.
+- Clubs keep their published `publicPhone`. Plan for unconditional or conditional forwarding to an assigned `pinboundPhone`. New clubs can start with browser testing before a number is assigned.
 - Keep `transferPhone` optional and separate from the forwarded number to avoid loops. Offer a callback when live transfer is unavailable.
 
 | Tool | Current behavior | Before live rollout |
@@ -43,13 +44,13 @@ The application tables are `courses`, `course_faqs`, `calls` and `callback_ticke
 
 [The live graph](../packages/agent/src/graphs/live-call.ts) uses the call ID as its checkpoint thread. The worker passes the latest caller text. Checkpoints supply earlier model messages and tool results.
 
-1. `hydrateContext` loads the course and ordered FAQs on the first turn, then refreshes daily status on subsequent turns. It applies demo overrides and checks shop hours in the course timezone.
+1. `hydrateContext` loads the club, its courses and ordered FAQs on the first turn, then refreshes the courses on subsequent turns. Hours, policies and FAQs stay as they were when the call began. It applies demo overrides and checks shop hours in the club timezone.
 2. `voiceResponder` sends the system prompt, message history and tool definitions to the configured model. The default is `anthropic:claude-haiku-5-5`. The worker forwards text from this node to LiveKit.
 3. A requested action runs through `policyGuard` and `executeTool`, then returns to the responder with a tool result. A response without tools ends the turn.
 
 ### After hangup
 
-The shutdown callback saves the LiveKit transcript, actions, duration, latency estimates and latest captured run ID. It then awaits [the post-call graph](../packages/agent/src/graphs/post-call.ts). `analyzeTranscript` uses the course name, FAQ questions and transcript. `persistAndScore` saves summary, intent, sentiment and knowledge gaps, then sends optional LangSmith feedback.
+The shutdown callback saves the LiveKit transcript, actions, duration, latency estimates and latest captured run ID. It then awaits [the post-call graph](../packages/agent/src/graphs/post-call.ts). `analyzeTranscript` uses the club and course names, FAQ questions and transcript. `persistAndScore` saves summary, intent, sentiment and knowledge gaps, then sends optional LangSmith feedback.
 
 ### Evaluation and observability
 
@@ -61,44 +62,67 @@ Call metrics currently summarize independent timing events. Add per-turn playbac
 
 ## 5. Planned web routes
 
-Use Server Components for reads, server-side authorization for every course operation and feature folders as the dashboard grows. Keep per-course cache entries isolated.
+Use Server Components for reads, server-side authorization for every club operation and feature folders as the dashboard grows. Keep per-club cache entries isolated.
 
 | Route | Scope |
 | --- | --- |
 | `/` and `/home` | Existing landing page. `/` sends signed-in staff to the dashboard and `/home` doesn't. Add a rate-limited three-minute Pinecrest call, condition controls, simulated SMS preview and post-call summary. |
-| `/auth/sign-in` and `/auth/sign-up` | Built. Add first-use course provisioning |
+| `/auth/sign-in`, `/auth/sign-up` and `/auth/verify-email` | Built |
+| `/setup` | Built. Names the club and its courses on first use |
 | `/dashboard` | Status updates in a few seconds, call metrics and a staff test call |
 | `/dashboard/calls` and `/dashboard/calls/[callId]` | History, transcripts, latency, knowledge gaps and staff-reviewed FAQ suggestions |
 | `/dashboard/callbacks` | Open and resolved tickets |
-| `/dashboard/course` | Course details, hours, rates, policies and ordered FAQs |
+| `/dashboard/club` | Lists the courses. Add editing for the club's name, courses, hours, rates, policies and ordered FAQs |
 | `/dashboard/settings` | Telephone numbers and forwarding instructions |
 
-## 6. Milestone tracker
+## 6. Path to the first MVP
 
-- [x] **M1 — Workspace and database foundation**
-  - Four original workspaces, landing page, shared database schema and Pinecrest seed. The current fixture has 15 FAQs. The seed adds two sample calls and an open ticket when the course has no calls.
-- [x] **M2 — LangGraph and LangSmith**
-  - Live and post-call graphs, PostgreSQL checkpoints, three tools and the text evaluation suite.
-  - Historical M2 results for Claude Haiku were 100% for formatting, tool trajectory and fact constraints, and 87.6% for groundedness and helpfulness. Re-run before publishing updated benchmarks.
-- [x] **M3 — Voice worker**
-  - Node.js 24, LiveKit Agents 1.12.1 in the lockfile, streaming adapter, interruption signal, data channels, metrics, call lifecycle, SIP helper and Dockerfile.
-  - Local registration verified with `lk cloud auth` and `bun run dev:voice`. Test through the current development deployment's Agent Console link.
-- [ ] **M4 — Neon Auth and staff dashboard**
-  - Done: sign-in, sign-up, redirects and the dashboard shell with placeholder pages.
-  - Implement the planned staff routes, organization ownership and authorized test calls. Validate local dates, hours and daily status expiration.
-  - Configure server-side LiveKit credentials. Decide whether to return the room URL with the token or supply a public URL at build time.
-- [ ] **M5 — Public browser demo**
-  - Issue short-lived room access, enforce rate limits, isolate demo data and controls, and connect the worker's existing three-minute cap and preview events to the UI.
-- [ ] **M6 — Twilio SIP and SMS**
-  - Provision one demo number, map inbound calls to Pinecrest and verify open-hours transfers and after-hours callbacks. Reject unmatched production calls before falling back to demo data.
-  - Isolate evaluation SMS first. Validate consent, retries and provider outcomes before enabling live SMS.
-- [ ] **M7 — Production deployment and portfolio**
-  - Deploy the web app to Vercel and the voice worker to LiveKit Cloud. Verify a clean Linux image, real audio latency, interrupted calls, post-call recovery, data retention and benchmark results.
+The MVP is one demo club that a golfer can really call. The agent answers, transfers or takes a message, and texts a booking link. Staff see the call and follow up in the dashboard. Each step below is about one pull request.
 
-## 7. Deferred to V2
+- [x] **Foundation.** Database, live and post-call graphs, voice worker, text evaluations, sign-in and the dashboard shell.
+  - Claude Haiku once scored 100% for formatting, tool use and facts, and 87.6% for groundedness and helpfulness. Those runs predate several changes, so re-run them before quoting the numbers.
+- [x] **1. Safe database changes.** Migrations that run on deploy, and checks on every pull request.
+- [x] **2. Accounts and clubs.** Email codes, club setup, and clubs with one or more courses.
+- [ ] **3. First phone call to the demo club.** The live audio is the least proven part, so test it before building more around it.
+  - Deploy the worker to LiveKit Cloud against the Neon `dev` branch, using the demo club.
+  - Attach LiveKit's [free US number](https://docs.livekit.io/telephony/start/phone-numbers). It can't transfer calls, so staff transfers wait for step 7. Check that the worker receives the dialed number.
+  - Stop unknown numbers from reaching the demo club by accident, and limit the length of every call. Only `web_demo` calls have a limit today.
+  - Re-run the evaluations, then call it with noise, interruptions and a two-course club. Write down what fails.
+- [ ] **4. Dashboard, reading.** Real calls, transcripts, callbacks and an overview.
+  - Drop the unused `courses` columns that moved to `clubs`, and `course_id` on FAQs, calls and callbacks.
+- [ ] **5. Dashboard, editing.** Daily conditions, hours, rates, policies and FAQs. Staff can also resolve callbacks.
+  - Let staff change anything they entered at setup: the club's name, and adding, renaming or removing courses.
+  - Update the greeting when the club's name changes, because setup writes the name into it.
+  - Expire daily conditions at the end of the club's day. Today a frost delay stays until someone clears it.
+  - Give each course its own controls, and let staff correct the default hours and time zone.
+- [ ] **6. Browser calls.** Staff test calls, and a public three-minute demo.
+  - Issue short-lived room tokens on the server, limit use per visitor, and keep demo tickets apart from real ones.
+- [ ] **7. Real calls.** A Twilio number, transfers to the shop, and the worker on the Neon `production` branch.
+  - Handle failed and interrupted transfers with a spoken fallback, and block duplicate callback tickets.
+  - Say at the start of every call that this is an AI assistant and the call is transcribed. Keep that line in code, so editing the greeting can't remove it. Some states restrict secret recording, so get legal advice before a real club's callers use it.
+  - Publish real privacy and terms pages. Decide how long to keep transcripts, and delete the matching LangGraph checkpoints and LangSmith traces too.
+  - Use a LiveKit plan with cold start prevention. On the free plan an idle worker can take [10 to 20 seconds](https://docs.livekit.io/deploy/admin/quotas-and-limits) to answer.
+  - Give `production` its own database password, and run `checkpointer:setup` there.
+  - Start the Twilio texting registration here. It needs the public privacy page and [proof of how callers agree to texts](https://www.twilio.com/docs/messaging/compliance/a2p-10dlc/quickstart), and review can take days or longer.
+- [ ] **8. Real texts.** One booking link per call, even with retries or two requests at once.
+  - Keep evaluations from ever reaching Twilio. Tell a preview, a sent text and a delivered text apart.
+- [ ] **9. Launch.** Browser tests, error alerts, measured call latency and the `pinbound.golf` domain.
+  - Move off Vercel's Hobby plan before any commercial use.
 
-- Uploaded PDF and Markdown retrieval using pgvector
-- Live weather via Open-Meteo
-- Audio recording and playback via LiveKit Egress and object storage
-- Team invites and role management
-- Stripe billing and self-service Twilio number purchasing
+**Before real customers sign up:** limit how often a new email code can be requested. Neon cancels a code after three wrong guesses, but doesn't limit new codes. Its public sign-in service accepts the same requests, so a limit only in this app isn't enough. Until that's solved, keep sign-up for testing.
+
+## 7. After the MVP
+
+Other golf phone agents already book into live tee sheets, such as [CourseRev with Club Caddie](https://www.prweb.com/releases/courserevai-and-clubcaddie-partner-to-bring-ai-powered-tee-time-booking-to-golf-courses-302370457.html). A booking link is enough to prove the calls work, but probably not enough to win a shop that has seen one of those. Show the MVP to a real pro shop before choosing what comes next.
+
+| Later feature | What it builds on | What changes |
+| --- | --- | --- |
+| Tee sheet booking | Tools pass through `policyGuard` before they run | Add tools and a connection per club. Start with one provider |
+| Team invites and roles | `club_members` already allows several accounts per club | Add a role column and invites |
+| One account, several clubs | Every dashboard read goes through `requireClub` | Change the key on `club_members` and add a club switcher |
+| Text or web chat | `packages/agent` has no LiveKit code | Add a channel and an app that calls the same graph |
+| Billing and buying numbers | The club owns its numbers and calls | Add a plan to `clubs` and count usage from `calls` |
+| Call recordings | Each call has its own row and room | Add LiveKit Egress, storage, and consent wording |
+| Uploaded documents and live weather | The prompt is built from the club each turn | Add retrieval or a weather lookup when FAQs stop being enough |
+
+None of these need the MVP's tables or graphs replaced. Don't build for them early.

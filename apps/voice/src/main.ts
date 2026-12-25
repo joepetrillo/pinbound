@@ -45,7 +45,7 @@ const getOrInitWorkerState = async () => {
   const liveGraph = await createLiveCallGraph({
     checkpointer,
     persistCallbacks: true,
-    refreshDailyStatusFromDb: true,
+    refreshCoursesFromDb: true,
   });
 
   cachedWorkerState = {
@@ -97,13 +97,13 @@ export default defineAgent({
     const callId = await createActiveCall({
       callerPhone: resolved.callerPhone,
       channel: resolved.channel,
-      courseId: resolved.courseContext.id,
+      clubId: resolved.clubContext.id,
       livekitRoomName: callRecordRoomKey,
     });
 
     await publishPinboundEvent(ctx.room, {
       callId,
-      courseName: resolved.courseContext.name,
+      clubName: resolved.clubContext.name,
       type: "call_started",
     });
 
@@ -187,7 +187,7 @@ export default defineAgent({
       callId,
       callerPhone: resolved.callerPhone,
       channel: resolved.channel,
-      courseId: resolved.courseContext.id,
+      clubId: resolved.clubContext.id,
       getDemoOverrides: demoChannel.getOverrides,
       graph: liveGraph,
       onTurnEffects: handleTurnEffects,
@@ -246,7 +246,7 @@ export default defineAgent({
     });
 
     const agent = new voice.Agent({
-      instructions: `Pinbound voice receptionist for ${resolved.courseContext.name}`,
+      instructions: `Pinbound voice receptionist for ${resolved.clubContext.name}`,
     });
 
     let demoCapTimer: ReturnType<typeof setTimeout> | undefined;
@@ -276,7 +276,7 @@ export default defineAgent({
         startedAtMs,
         transcript,
         actionsTaken: latestActionsTaken,
-        courseContext: resolved.courseContext,
+        clubContext: resolved.clubContext,
         langsmithRunId: latestLangsmithRunId,
         latencyMetrics: latencyCollector.snapshot(),
       });
@@ -287,7 +287,7 @@ export default defineAgent({
       room: ctx.room,
     });
 
-    session.say(resolved.courseContext.greeting, {
+    session.say(resolved.clubContext.greeting, {
       allowInterruptions: true,
     });
   },

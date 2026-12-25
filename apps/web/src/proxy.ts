@@ -25,6 +25,7 @@ export const config = {
     "/privacy",
     "/terms",
     "/auth/:path*",
+    "/setup/:path*",
     "/dashboard/:path*",
   ],
 };
