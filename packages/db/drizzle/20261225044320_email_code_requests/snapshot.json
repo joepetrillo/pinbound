@@ -1,0 +1,128 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0053cb9f-8df3-4c3f-a5b6-3d18edeb290b",
+  "prevIds": ["1bbf72f9-f6e3-409c-9ac8-380f211d57ad"],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": ["enum", "public", "email_code_purpose"],
+      "writes": [
+        "s|enum|public.email_code_purpose",
+        "n|enum|public.email_code_purpose",
+        "e|enum|public.email_code_purpose",
+        "n|type|public.email_code_purpose"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "email_code_requests"],
+      "writes": [
+        "s|tbl|public.email_code_requests",
+        "n|tbl|public.email_code_requests",
+        "e|tbl|public.email_code_requests",
+        "n|rel|public.email_code_requests",
+        "n|type|public.email_code_requests",
+        "n|rel|public.email_code_requests_pkey"
+      ],
+      "reads": ["n|sch|public", "n|enum|public.email_code_purpose"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "email_code_requests",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "email_code_purpose",
+        "values": ["verify_email", "reset_password"],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "email_code_requests",
+        "name": "email",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "email_code_requests",
+        "name": "purpose",
+        "type": "email_code_purpose",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "email_code_requests",
+        "name": "request_count",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "email_code_requests",
+        "name": "first_requested_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "email_code_requests",
+        "name": "email_code_requests_pkey",
+        "columns": ["email", "purpose"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

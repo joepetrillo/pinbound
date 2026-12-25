@@ -94,6 +94,17 @@ export const findClubForUser = async (userId: string) => {
   return membership?.club ?? null;
 };
 
+/** A quick check for the proxy, which runs before a page loads. */
+export const hasClub = async (userId: string) => {
+  const rows = await getDb()
+    .select({ clubId: clubMembers.clubId })
+    .from(clubMembers)
+    .where(eq(clubMembers.userId, userId))
+    .limit(1);
+
+  return rows.length > 0;
+};
+
 /**
  * Creates a club, its courses and the account's link to it, or nothing at all.
  * Fails if the account already has a club.

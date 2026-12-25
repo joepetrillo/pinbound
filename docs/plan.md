@@ -67,7 +67,7 @@ Use Server Components for reads, server-side authorization for every club operat
 | Route | Scope |
 | --- | --- |
 | `/` and `/home` | Existing landing page. `/` sends signed-in staff to the dashboard and `/home` doesn't. Add a rate-limited three-minute Pinecrest call, condition controls, simulated SMS preview and post-call summary. |
-| `/auth/sign-in`, `/auth/sign-up` and `/auth/verify-email` | Built |
+| `/auth/sign-in`, `/auth/sign-up`, `/auth/verify-email`, `/auth/forgot-password` and `/auth/reset-password` | Built |
 | `/setup` | Built. Names the club and its courses on first use |
 | `/dashboard` | Status updates in a few seconds, call metrics and a staff test call |
 | `/dashboard/calls` and `/dashboard/calls/[callId]` | History, transcripts, latency, knowledge gaps and staff-reviewed FAQ suggestions |
@@ -91,7 +91,7 @@ The MVP is one demo club that a golfer can really call. The agent answers, trans
 - [ ] **4. Dashboard, reading.** Real calls, transcripts, callbacks and an overview.
   - Drop the unused `courses` columns that moved to `clubs`, and `course_id` on FAQs, calls and callbacks.
 - [ ] **5. Dashboard, editing.** Daily conditions, hours, rates, policies and FAQs. Staff can also resolve callbacks.
-  - Let staff change anything they entered at setup: the club's name, and adding, renaming or removing courses.
+  - Let staff change anything they entered at setup: the club's name, and adding, renaming or removing courses. Let people change their own name too.
   - Update the greeting when the club's name changes, because setup writes the name into it.
   - Expire daily conditions at the end of the club's day. Today a frost delay stays until someone clears it.
   - Give each course its own controls, and let staff correct the default hours and time zone.
@@ -109,7 +109,18 @@ The MVP is one demo club that a golfer can really call. The agent answers, trans
 - [ ] **9. Launch.** Browser tests, error alerts, measured call latency and the `pinbound.golf` domain.
   - Move off Vercel's Hobby plan before any commercial use.
 
-**Before real customers sign up:** limit how often a new email code can be requested. Neon cancels a code after three wrong guesses, but doesn't limit new codes. Its public sign-in service accepts the same requests, so a limit only in this app isn't enough. Until that's solved, keep sign-up for testing.
+### Sign-in: what stays on Neon Auth and what changes
+
+Stay on [Neon Auth](https://neon.com/docs/auth/overview) for accounts, passwords, codes and sessions. These parts need to move or change:
+
+| Change | Why | When |
+| --- | --- | --- |
+| Send the code emails ourselves, through Neon's [`send.otp` webhook](https://neon.com/docs/auth/guides/webhooks) | The code limits only cover requests through this app. Neon's public sign-in address skips them, and only makes people wait a few seconds after several quick requests. The webhook also lets us use our own address and design | Before real customers sign up. Until then, keep sign-up for testing |
+| Finish Neon's [production checklist](https://neon.com/docs/auth/production-checklist): set the app name that emails show, and turn off localhost access | The defaults are meant for development | Before real customers sign up |
+| Keep the Auth settings in a script | They're set by hand on each Neon branch, so one can drift from another | When a setting next changes, or a new branch needs them |
+| Add two-step sign-in | Neon's [roadmap](https://neon.com/docs/auth/roadmap) says it's coming soon | When a club asks for it |
+
+Move off Neon Auth only if it can't do something customers need. It runs on [Better Auth](https://www.better-auth.com), so hosting that ourselves is the closest replacement. Most sign-in code is in `apps/web/src/features/user` and `apps/web/src/lib/auth.ts`. The proxy and the user IDs in `club_members` depend on it too.
 
 ## 7. After the MVP
 

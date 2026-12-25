@@ -21,6 +21,7 @@ import {
   jsonb,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
@@ -84,6 +85,32 @@ export const clubMembers = pgTable(
       .notNull(),
   },
   (table) => [index("club_members_club_id_idx").on(table.clubId)]
+);
+
+export const emailCodePurpose = pgEnum("email_code_purpose", [
+  "verify_email",
+  "reset_password",
+]);
+
+/** Recent code requests by email and requester. Old rows are deleted. */
+export const emailCodeRequests = pgTable(
+  "email_code_requests",
+  {
+    email: text("email").notNull(),
+    purpose: emailCodePurpose("purpose").notNull(),
+    ipAddress: text("ip_address").notNull(),
+    requestCount: integer("request_count").default(1).notNull(),
+    firstRequestedAt: timestamp("first_requested_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.email, table.purpose, table.ipAddress] }),
+    index("email_code_requests_first_requested_at_idx").on(
+      table.firstRequestedAt
+    ),
+    index("email_code_requests_ip_address_idx").on(table.ipAddress),
+  ]
 );
 
 const unusedColumnsToDropNext = {

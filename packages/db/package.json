@@ -9,6 +9,8 @@
     "./queries/callback-tickets": "./src/queries/callback-tickets.ts",
     "./queries/calls": "./src/queries/calls.ts",
     "./queries/clubs": "./src/queries/clubs.ts",
+    "./queries/accounts": "./src/queries/accounts.ts",
+    "./queries/email-codes": "./src/queries/email-codes.ts",
     "./schema": "./src/schema.ts"
   },
   "scripts": {

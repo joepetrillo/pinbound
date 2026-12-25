@@ -7,13 +7,19 @@ import { auth } from "@/lib/auth";
 
 import { SIGN_IN_PATH } from "./user-routes";
 
-export const PENDING_EMAIL_COOKIE = "pinbound_pending_email";
+/** Remember which address a code page is for. Neither proves who someone is. */
+export const VERIFY_EMAIL_COOKIE = "pinbound_pending_email";
+export const RESET_EMAIL_COOKIE = "pinbound_reset_email";
 
-/** The email waiting for a code, or null if nobody is verifying one. */
-export const getPendingEmail = async () => {
+export type CodeEmailCookie =
+  | typeof RESET_EMAIL_COOKIE
+  | typeof VERIFY_EMAIL_COOKIE;
+
+/** The email waiting for a code, or null if there isn't one. */
+export const getCodeEmail = async (cookie: CodeEmailCookie) => {
   const cookieStore = await cookies();
 
-  return cookieStore.get(PENDING_EMAIL_COOKIE)?.value ?? null;
+  return cookieStore.get(cookie)?.value ?? null;
 };
 
 /**

@@ -26,6 +26,8 @@ import {
 } from "@/components/ui/sidebar";
 import { signOut } from "@/features/user/user-actions";
 
+const SEGMENTER = new Intl.Segmenter();
+
 interface UserMenuClientProps {
   email: string;
   name: string;
@@ -34,6 +36,9 @@ interface UserMenuClientProps {
 export const UserMenuClient = ({ email, name }: UserMenuClientProps) => {
   const [isSigningOut, startSignOut] = useTransition();
   const displayName = name.length > 0 ? name : email;
+
+  const [first] = SEGMENTER.segment(displayName);
+  const initial = first?.segment.toUpperCase();
 
   const handleSignOut = () => {
     startSignOut(async () => {
@@ -55,9 +60,7 @@ export const UserMenuClient = ({ email, name }: UserMenuClientProps) => {
             }
           >
             <Avatar>
-              <AvatarFallback>
-                {displayName.slice(0, 1).toUpperCase()}
-              </AvatarFallback>
+              <AvatarFallback>{initial}</AvatarFallback>
             </Avatar>
             <span className="grid min-w-0 flex-1">
               <span className="truncate font-medium">{displayName}</span>

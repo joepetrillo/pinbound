@@ -1,9 +1,13 @@
+import { env } from "node:process";
+
 import { NEON_AUTH_SESSION_COOKIE_NAME } from "@neon/auth/server";
+import { hasClub } from "@pinbound/db/queries/clubs";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 import {
   DASHBOARD_PATH,
+  SETUP_PATH,
   SIGN_IN_PATH,
   postSignInPathSchema,
   withNextPath,
@@ -45,12 +49,51 @@ const hasSession = async (request: NextRequest) => {
   return Boolean(data?.user);
 };
 
+const CLUB_OWNER_COOKIE = "pinbound_club_owner";
+
+const requireClubSetup = async (
+  request: NextRequest,
+  response: NextResponse
+) => {
+  const { data } = await auth.getSession();
+  const userId = data?.user.id;
+
+  if (
+    userId === undefined ||
+    request.cookies.get(CLUB_OWNER_COOKIE)?.value === userId
+  ) {
+    return response;
+  }
+
+  try {
+    if (!(await hasClub(userId))) {
+      return NextResponse.redirect(new URL(SETUP_PATH, request.url));
+    }
+  } catch (error) {
+    console.error("Could not check for a club", error);
+
+    return response;
+  }
+
+  response.cookies.set(CLUB_OWNER_COOKIE, userId, {
+    httpOnly: true,
+    path: DASHBOARD_PATH,
+    sameSite: "lax",
+    secure: env.NODE_ENV === "production",
+  });
+
+  return response;
+};
+
 /**
  * Decides redirects before a page renders:
  * - `/` and `/auth/*` send signed-in visitors to the dashboard. Form posts pass
  *   through, so they still reach their server action.
  * - `/dashboard/*` sends signed-out visitors to sign-in, with `?next=` set to
  *   the page they asked for.
+ * - `/dashboard/*` also sends accounts without a club to setup, before the
+ *   dashboard's outline shows. A cookie remembers who has a club, so later pages
+ *   skip the database. `requireClub` still checks every dashboard read.
  * - Marketing pages are open to everyone. They're in the matcher because only
  *   the proxy can renew the session cookie while a page loads.
  */
@@ -74,11 +117,15 @@ export const proxy = async (request: NextRequest) => {
   const response = await renewOrRequireSession(request);
   const location = response.headers.get("location");
 
-  if (
-    location !== null &&
-    pathname.startsWith(DASHBOARD_PATH) &&
-    new URL(location, request.url).pathname === SIGN_IN_PATH
-  ) {
+  const isDashboard = pathname.startsWith(DASHBOARD_PATH);
+
+  if (location === null) {
+    return isDashboard && request.method === "GET"
+      ? await requireClubSetup(request, response)
+      : response;
+  }
+
+  if (isDashboard && new URL(location, request.url).pathname === SIGN_IN_PATH) {
     const signInPath = withNextPath(SIGN_IN_PATH, `${pathname}${search}`);
     response.headers.set(
       "location",
