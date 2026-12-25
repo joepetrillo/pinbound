@@ -2,6 +2,8 @@
 
 import { env } from "node:process";
 
+import { findAccount } from "@pinbound/db/queries/accounts";
+import { hasClub } from "@pinbound/db/queries/clubs";
 import { countEmailCodeRequest } from "@pinbound/db/queries/email-codes";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -14,7 +16,13 @@ import {
   getCodeEmail,
 } from "./user-queries";
 import type { CodeEmailCookie } from "./user-queries";
-import { DASHBOARD_PATH, SETUP_PATH, SIGN_IN_PATH } from "./user-routes";
+import {
+  DASHBOARD_PATH,
+  RESET_PASSWORD_PATH,
+  SETUP_PATH,
+  SIGN_IN_PATH,
+  VERIFY_EMAIL_PATH,
+} from "./user-routes";
 import {
   GENERIC_ERROR,
   forgotPasswordSchema,
@@ -39,6 +47,11 @@ const TOO_MANY_TRIES_ERROR = "Too many tries. Wait a minute, then try again.";
 
 const TOO_MANY_CODES_ERROR =
   "You’ve asked for too many codes. Try again in an hour.";
+
+const WRONG_PASSWORD_ERROR = "Wrong email or password.";
+
+const ACCOUNT_EXISTS_ERROR =
+  "That email already has an account. Sign in or reset your password.";
 
 const SEND_CODE_ERROR = "Couldn’t send a new code. Try again soon.";
 
@@ -105,9 +118,7 @@ const getSignInError = ({
     return TOO_MANY_TRIES_ERROR;
   }
 
-  return code === "invalid_credentials"
-    ? "Wrong email or password."
-    : GENERIC_ERROR;
+  return code === "invalid_credentials" ? WRONG_PASSWORD_ERROR : GENERIC_ERROR;
 };
 
 /**
@@ -148,40 +159,109 @@ export const signIn = async (values: SignInValues) => {
 };
 
 /**
- * Returns the message to show, or null once the account exists.
+ * Returns the message to show, or null once a code was asked for. An email
+ * without an account gets the same answer.
+ */
+export const forgotPassword = async (values: ForgotPasswordValues) => {
+  const parsed = forgotPasswordSchema.safeParse(values);
+
+  if (!parsed.success) {
+    return { error: GENERIC_ERROR };
+  }
+
+  const { email } = parsed.data;
+
+  if (!(await isCodeAllowed(email, "reset_password"))) {
+    return { error: TOO_MANY_CODES_ERROR };
+  }
+
+  const { error } = await auth.emailOtp.sendVerificationOtp({
+    email,
+    type: "forget-password",
+  });
+
+  if (error !== null) {
+    return { error: SEND_CODE_ERROR };
+  }
+
+  await rememberCodeEmail(RESET_EMAIL_COOKIE, email);
+
+  return { error: null };
+};
+
+const getHomePath = async (userId: string) =>
+  (await hasClub(userId)) ? DASHBOARD_PATH : SETUP_PATH;
+
+const continueWithAccount = async ({ email, password }: SignInValues) => {
+  const { error, needsCode } = await signIn({ email, password });
+
+  if (needsCode) {
+    return redirect(VERIFY_EMAIL_PATH);
+  }
+
+  if (error !== null && error !== WRONG_PASSWORD_ERROR) {
+    return { error };
+  }
+
+  const account = await findAccount(email);
+
+  if (account === null) {
+    return { error: "Couldn’t create your account. Try again soon." };
+  }
+
+  if (error === null) {
+    return redirect(await getHomePath(account.id));
+  }
+
+  if (account.isVerified) {
+    return { error: ACCOUNT_EXISTS_ERROR };
+  }
+
+  const { error: resetError } = await forgotPassword({ email });
+
+  return resetError === null
+    ? redirect(RESET_PASSWORD_PATH)
+    : { error: resetError };
+};
+
+/**
+ * Opens the next page, or returns the message to show.
  *
- * With email verification on, a taken email also looks like a success, so the
- * form never reveals who has an account. Only new accounts get a code.
+ * With email verification on, Neon Auth reports success for a taken email too,
+ * with a made-up user. Comparing IDs shows whether this sign-up made the account.
+ *
+ * For a taken email, the right password signs in as usual. An unverified account
+ * could have been made by someone else, and verifying its email would leave their
+ * password working. So its owner chooses a new password with the emailed code.
  */
 export const signUp = async (values: SignUpValues) => {
   const parsed = signUpSchema.safeParse(values);
 
   if (!parsed.success) {
-    return { error: GENERIC_ERROR, needsCode: false };
+    return { error: GENERIC_ERROR };
   }
 
   const { email } = parsed.data;
 
   if (!(await isCodeAllowed(email, "verify_email"))) {
-    return { error: TOO_MANY_CODES_ERROR, needsCode: false };
+    return { error: TOO_MANY_CODES_ERROR };
   }
 
-  const { data, error } = await auth.signUp.email(parsed.data);
+  const { data } = await auth.signUp.email(parsed.data);
 
-  if (error !== null) {
-    return {
-      error: "Couldn’t create your account. Try again or sign in.",
-      needsCode: false,
-    };
+  const account = data === null ? null : await findAccount(email);
+
+  if (data === null || account?.id !== data.user.id) {
+    return await continueWithAccount(parsed.data);
   }
 
-  const needsCode = data.token === null;
-
-  if (needsCode) {
-    await rememberCodeEmail(VERIFY_EMAIL_COOKIE, email);
+  if (data.token !== null) {
+    return redirect(SETUP_PATH);
   }
 
-  return { error: null, needsCode };
+  await rememberCodeEmail(VERIFY_EMAIL_COOKIE, email);
+
+  return redirect(VERIFY_EMAIL_PATH);
 };
 
 /** Signs the account in and opens club setup, or returns the message to show. */
@@ -216,37 +296,6 @@ export const resendVerificationCode = async () => {
     : await sendVerificationCode(email);
 };
 
-/**
- * Returns the message to show, or null once a code was asked for. An email
- * without an account gets the same answer, so this never reveals who has one.
- */
-export const forgotPassword = async (values: ForgotPasswordValues) => {
-  const parsed = forgotPasswordSchema.safeParse(values);
-
-  if (!parsed.success) {
-    return { error: GENERIC_ERROR };
-  }
-
-  const { email } = parsed.data;
-
-  if (!(await isCodeAllowed(email, "reset_password"))) {
-    return { error: TOO_MANY_CODES_ERROR };
-  }
-
-  const { error } = await auth.emailOtp.sendVerificationOtp({
-    email,
-    type: "forget-password",
-  });
-
-  if (error !== null) {
-    return { error: SEND_CODE_ERROR };
-  }
-
-  await rememberCodeEmail(RESET_EMAIL_COOKIE, email);
-
-  return { error: null };
-};
-
 /** Saves the new password and signs in, or returns the message to show. */
 export const resetPassword = async (values: ResetPasswordValues) => {
   const parsed = resetPasswordSchema.safeParse(values);
@@ -270,9 +319,11 @@ export const resetPassword = async (values: ResetPasswordValues) => {
 
   await forgetCodeEmail(RESET_EMAIL_COOKIE);
 
-  const { error: signInError } = await auth.signIn.email({ email, password });
+  const { data } = await auth.signIn.email({ email, password });
 
-  return redirect(signInError === null ? DASHBOARD_PATH : SIGN_IN_PATH);
+  return redirect(
+    data === null ? SIGN_IN_PATH : await getHomePath(data.user.id)
+  );
 };
 
 export const signOut = async () => {

@@ -91,7 +91,7 @@ The MVP is one demo club that a golfer can really call. The agent answers, trans
 - [ ] **4. Dashboard, reading.** Real calls, transcripts, callbacks and an overview.
   - Drop the unused `courses` columns that moved to `clubs`, and `course_id` on FAQs, calls and callbacks.
 - [ ] **5. Dashboard, editing.** Daily conditions, hours, rates, policies and FAQs. Staff can also resolve callbacks.
-  - Let staff change anything they entered at setup: the club's name, and adding, renaming or removing courses.
+  - Let staff change anything they entered at setup: the club's name, and adding, renaming or removing courses. Let people change their own name too.
   - Update the greeting when the club's name changes, because setup writes the name into it.
   - Expire daily conditions at the end of the club's day. Today a frost delay stays until someone clears it.
   - Give each course its own controls, and let staff correct the default hours and time zone.
