@@ -57,10 +57,14 @@ export const ResendCodeButton = ({
         {isPending && <Spinner data-icon="inline-start" />}
         Send a new code
       </Button>
-      {error !== null && <FieldError>{error}</FieldError>}
-      <FieldDescription aria-live="polite" className="text-center">
-        {wasSent ? "New code sent. Older codes no longer work." : null}
-      </FieldDescription>
+      {error !== null && <FieldError className="mt-2">{error}</FieldError>}
+      <div aria-live="polite" className="not-empty:mt-2 empty:-mt-3">
+        {wasSent && (
+          <FieldDescription className="text-center">
+            New code sent. Older codes no longer work.
+          </FieldDescription>
+        )}
+      </div>
     </>
   );
 };

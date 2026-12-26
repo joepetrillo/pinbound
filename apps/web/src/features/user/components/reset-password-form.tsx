@@ -22,6 +22,7 @@ import {
 } from "@/features/user/user-schemas";
 import type { ResetPasswordValues } from "@/features/user/user-schemas";
 
+import { FormActions } from "./form-actions";
 import { ResendCodeButton } from "./resend-code-button";
 
 /** Clears itself when left, because Next.js keeps hidden pages and their state. */
@@ -75,15 +76,8 @@ export const ResetPasswordForm = ({ email }: { email: string }) => {
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="reset-password-code">Code</FieldLabel>
-              <FieldDescription
-                className="wrap-anywhere"
-                id="reset-password-address"
-              >
-                Sent to {email} if it has an account.
-              </FieldDescription>
               <Input
                 {...field}
-                aria-describedby="reset-password-address"
                 aria-invalid={fieldState.invalid}
                 autoComplete="one-time-code"
                 id="reset-password-code"
@@ -121,7 +115,7 @@ export const ResetPasswordForm = ({ email }: { email: string }) => {
           )}
         />
         {rootError !== undefined && <FieldError errors={[rootError]} />}
-        <Field>
+        <FormActions>
           <Button aria-busy={isPending} disabled={isPending} type="submit">
             {isPending && <Spinner data-icon="inline-start" />}
             Save password
@@ -131,7 +125,7 @@ export const ResetPasswordForm = ({ email }: { email: string }) => {
             onResend={handleResend}
             resend={async () => await forgotPassword({ email })}
           />
-        </Field>
+        </FormActions>
       </FieldGroup>
     </form>
   );

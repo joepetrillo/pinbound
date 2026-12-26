@@ -9,7 +9,6 @@ import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -24,10 +23,11 @@ import { SIGN_IN_PATH } from "@/features/user/user-routes";
 import { GENERIC_ERROR, verifyEmailSchema } from "@/features/user/user-schemas";
 import type { VerifyEmailValues } from "@/features/user/user-schemas";
 
+import { FormActions, FormLink } from "./form-actions";
 import { ResendCodeButton } from "./resend-code-button";
 
 /** Clears itself when left, because Next.js keeps hidden pages and their state. */
-export const VerifyEmailForm = ({ email }: { email: string }) => {
+export const VerifyEmailForm = () => {
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<VerifyEmailValues>({
@@ -72,15 +72,8 @@ export const VerifyEmailForm = ({ email }: { email: string }) => {
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="verify-email-code">Code</FieldLabel>
-              <FieldDescription
-                className="wrap-anywhere"
-                id="verify-email-address"
-              >
-                Sent to {email}
-              </FieldDescription>
               <Input
                 {...field}
-                aria-describedby="verify-email-address"
                 aria-invalid={fieldState.invalid}
                 autoComplete="one-time-code"
                 id="verify-email-code"
@@ -91,7 +84,14 @@ export const VerifyEmailForm = ({ email }: { email: string }) => {
           )}
         />
         {rootError !== undefined && <FieldError errors={[rootError]} />}
-        <Field>
+        <FormActions
+          links={
+            <FormLink>
+              No email? <Link href={SIGN_IN_PATH}>Sign in</Link> if you already
+              have an account.
+            </FormLink>
+          }
+        >
           <Button aria-busy={isPending} disabled={isPending} type="submit">
             {isPending && <Spinner data-icon="inline-start" />}
             Verify email
@@ -101,11 +101,7 @@ export const VerifyEmailForm = ({ email }: { email: string }) => {
             onResend={reset}
             resend={resendVerificationCode}
           />
-          <FieldDescription className="text-center">
-            No email? <Link href={SIGN_IN_PATH}>Sign in</Link> if you already
-            have an account.
-          </FieldDescription>
-        </Field>
+        </FormActions>
       </FieldGroup>
     </form>
   );

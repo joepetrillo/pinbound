@@ -9,7 +9,6 @@ import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -25,6 +24,8 @@ import {
 } from "@/features/user/user-routes";
 import { GENERIC_ERROR, signInSchema } from "@/features/user/user-schemas";
 import type { SignInValues } from "@/features/user/user-schemas";
+
+import { FormActions, FormLink } from "./form-actions";
 
 /** Clears itself when left, because Next.js keeps hidden pages and their state. */
 export const SignInForm = () => {
@@ -116,18 +117,23 @@ export const SignInForm = () => {
           )}
         />
         {rootError !== undefined && <FieldError errors={[rootError]} />}
-        <Field>
+        <FormActions
+          links={
+            <>
+              <FormLink>
+                <Link href={FORGOT_PASSWORD_PATH}>Forgot your password?</Link>
+              </FormLink>
+              <FormLink>
+                Don’t have an account? <Link href={SIGN_UP_PATH}>Sign up</Link>
+              </FormLink>
+            </>
+          }
+        >
           <Button aria-busy={isPending} disabled={isPending} type="submit">
             {isPending && <Spinner data-icon="inline-start" />}
             Sign in
           </Button>
-          <FieldDescription className="text-center">
-            <Link href={FORGOT_PASSWORD_PATH}>Forgot your password?</Link>
-          </FieldDescription>
-          <FieldDescription className="text-center">
-            Don’t have an account? <Link href={SIGN_UP_PATH}>Sign up</Link>
-          </FieldDescription>
-        </Field>
+        </FormActions>
       </FieldGroup>
     </form>
   );

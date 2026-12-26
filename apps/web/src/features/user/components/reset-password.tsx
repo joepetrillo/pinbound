@@ -18,8 +18,8 @@ export const ResetPassword = async () => {
 
 export const ResetPasswordSkeleton = () => (
   <div aria-hidden className="flex flex-col gap-7">
-    <Skeleton className="h-22 w-full" />
-    <Skeleton className="h-22 w-full" />
+    <Skeleton className="h-17 w-full" />
+    <Skeleton className="h-25 w-full" />
     <Skeleton className="h-21 w-full" />
   </div>
 );
