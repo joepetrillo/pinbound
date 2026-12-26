@@ -21,6 +21,8 @@ import { SIGN_IN_PATH } from "@/features/user/user-routes";
 import { GENERIC_ERROR, signUpSchema } from "@/features/user/user-schemas";
 import type { SignUpValues } from "@/features/user/user-schemas";
 
+import { FormActions, FormLink } from "./form-actions";
+
 /** Clears itself when left, because Next.js keeps hidden pages and their state. */
 export const SignUpForm = () => {
   const [isPending, startTransition] = useTransition();
@@ -124,15 +126,18 @@ export const SignUpForm = () => {
           )}
         />
         {rootError !== undefined && <FieldError errors={[rootError]} />}
-        <Field>
+        <FormActions
+          links={
+            <FormLink>
+              Already have an account? <Link href={SIGN_IN_PATH}>Sign in</Link>
+            </FormLink>
+          }
+        >
           <Button aria-busy={isPending} disabled={isPending} type="submit">
             {isPending && <Spinner data-icon="inline-start" />}
             Create account
           </Button>
-          <FieldDescription className="text-center">
-            Already have an account? <Link href={SIGN_IN_PATH}>Sign in</Link>
-          </FieldDescription>
-        </Field>
+        </FormActions>
       </FieldGroup>
     </form>
   );

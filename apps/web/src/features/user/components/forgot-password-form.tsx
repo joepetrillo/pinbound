@@ -9,7 +9,6 @@ import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -23,6 +22,8 @@ import {
   forgotPasswordSchema,
 } from "@/features/user/user-schemas";
 import type { ForgotPasswordValues } from "@/features/user/user-schemas";
+
+import { FormActions, FormLink } from "./form-actions";
 
 /** Clears itself when left, because Next.js keeps hidden pages and their state. */
 export const ForgotPasswordForm = () => {
@@ -93,15 +94,18 @@ export const ForgotPasswordForm = () => {
           )}
         />
         {rootError !== undefined && <FieldError errors={[rootError]} />}
-        <Field>
+        <FormActions
+          links={
+            <FormLink>
+              Remembered it? <Link href={SIGN_IN_PATH}>Sign in</Link>
+            </FormLink>
+          }
+        >
           <Button aria-busy={isPending} disabled={isPending} type="submit">
             {isPending && <Spinner data-icon="inline-start" />}
             Send code
           </Button>
-          <FieldDescription className="text-center">
-            Remembered it? <Link href={SIGN_IN_PATH}>Sign in</Link>
-          </FieldDescription>
-        </Field>
+        </FormActions>
       </FieldGroup>
     </form>
   );

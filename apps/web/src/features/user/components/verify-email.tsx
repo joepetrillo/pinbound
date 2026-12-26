@@ -16,12 +16,12 @@ export const VerifyEmail = async () => {
     redirect(SIGN_IN_PATH);
   }
 
-  return <VerifyEmailForm email={email} />;
+  return <VerifyEmailForm />;
 };
 
 export const VerifyEmailSkeleton = () => (
   <div aria-hidden className="flex flex-col gap-7">
-    <Skeleton className="h-22 w-full" />
-    <Skeleton className="h-30 w-full" />
+    <Skeleton className="h-17 w-full" />
+    <Skeleton className="h-36.5 w-full" />
   </div>
 );
