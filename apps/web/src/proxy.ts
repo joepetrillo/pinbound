@@ -1,6 +1,9 @@
 import { env } from "node:process";
 
-import { NEON_AUTH_SESSION_COOKIE_NAME } from "@neon/auth/server";
+import {
+  NEON_AUTH_SESSION_COOKIE_NAME,
+  serializeSetCookie,
+} from "@neon/auth/server";
 import { hasClub } from "@pinbound/db/queries/clubs";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -14,6 +17,7 @@ import {
   withNextPath,
 } from "@/features/user/user-routes";
 import { auth } from "@/lib/auth";
+import { addCookies } from "@/lib/response-cookies";
 
 export const config = {
   matcher: [
@@ -66,7 +70,10 @@ const requireClubSetup = async (
 
   try {
     if (!(await hasClub(userId))) {
-      return NextResponse.redirect(new URL(SETUP_PATH, request.url));
+      const redirect = NextResponse.redirect(new URL(SETUP_PATH, request.url));
+      addCookies(redirect, response.headers.getSetCookie());
+
+      return redirect;
     }
   } catch (error) {
     console.error("Could not check for a club", error);
@@ -74,12 +81,16 @@ const requireClubSetup = async (
     return response;
   }
 
-  response.cookies.set(CLUB_OWNER_COOKIE, userId, {
-    httpOnly: true,
-    path: DASHBOARD_PATH,
-    sameSite: "lax",
-    secure: env.NODE_ENV === "production",
-  });
+  addCookies(response, [
+    serializeSetCookie({
+      httpOnly: true,
+      name: CLUB_OWNER_COOKIE,
+      path: DASHBOARD_PATH,
+      sameSite: "lax",
+      secure: env.NODE_ENV === "production",
+      value: userId,
+    }),
+  ]);
 
   return response;
 };
