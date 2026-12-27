@@ -3,7 +3,7 @@ import {
   createDefaultDailyStatus,
 } from "@pinbound/shared/types";
 import type { ClubContext } from "@pinbound/shared/types";
-import { and, eq, gt, notExists, sql } from "drizzle-orm";
+import { and, eq, gt, ne, notExists, sql } from "drizzle-orm";
 
 import { getDb } from "../client.ts";
 import { calls, clubMembers, clubs, courses } from "../schema.ts";
@@ -200,6 +200,130 @@ export const renameClub = async (clubId: string, name: string) => {
 
 export const updateClubTimezone = async (clubId: string, timezone: string) => {
   await getDb().update(clubs).set({ timezone }).where(eq(clubs.id, clubId));
+};
+
+const lockClubForCourses = (clubId: string) =>
+  getDb()
+    .select({ id: clubs.id })
+    .from(clubs)
+    .where(eq(clubs.id, clubId))
+    .for("update");
+
+const selectCourseIds = (clubId: string) =>
+  getDb()
+    .select({ id: courses.id })
+    .from(courses)
+    .where(eq(courses.clubId, clubId));
+
+const hasCourseName = (name: string) =>
+  sql`lower(${courses.name}) = lower(${name})`;
+
+/**
+ * Adds a course after the club's others. Adds nothing if the club is full or
+ * already has a course with this name, ignoring capitals. The lock makes changes
+ * to one club's courses take turns, so each check sees the change before it.
+ */
+export const addCourse = async (input: {
+  clubId: string;
+  maxCourses: number;
+  name: string;
+}) => {
+  const { clubId, maxCourses, name } = input;
+  const db = getDb();
+  const clubCourses = eq(courses.clubId, clubId);
+
+  const [lockedClubs, added, currentCourses] = await db.batch([
+    lockClubForCourses(clubId),
+    db.execute<{ id: string }>(
+      sql`insert into ${courses} (club_id, name, daily_status, sort_order)
+        select ${clubs.id}, ${name}, ${JSON.stringify(createDefaultDailyStatus())}::jsonb,
+          (select coalesce(max(${courses.sortOrder}), -1) + 1 from ${courses} where ${clubCourses})
+        from ${clubs}
+        where ${clubs.id} = ${clubId}
+          and ${db.$count(courses, clubCourses)} < ${maxCourses}
+          and not exists (select 1 from ${courses} where ${clubCourses} and ${hasCourseName(name)})
+        returning id`
+    ),
+    selectCourseIds(clubId),
+  ]);
+
+  if (lockedClubs.length === 0) {
+    return "club-gone";
+  }
+
+  if (added.rows.length > 0) {
+    return "saved";
+  }
+
+  return currentCourses.length >= maxCourses ? "full" : "name-taken";
+};
+
+/** Changes nothing if another of the club's courses has this name. */
+export const renameCourse = async (input: {
+  clubId: string;
+  courseId: string;
+  name: string;
+}) => {
+  const { clubId, courseId, name } = input;
+  const db = getDb();
+
+  const isNameTaken = db.$count(
+    courses,
+    and(
+      eq(courses.clubId, clubId),
+      ne(courses.id, courseId),
+      hasCourseName(name)
+    )
+  );
+
+  const [, renamed, currentCourses] = await db.batch([
+    lockClubForCourses(clubId),
+    db
+      .update(courses)
+      .set({ name })
+      .where(
+        and(
+          eq(courses.id, courseId),
+          eq(courses.clubId, clubId),
+          eq(isNameTaken, 0)
+        )
+      )
+      .returning({ id: courses.id }),
+    selectCourseIds(clubId),
+  ]);
+
+  if (renamed.length > 0) {
+    return "saved";
+  }
+
+  return currentCourses.some(({ id }) => id === courseId)
+    ? "name-taken"
+    : "course-gone";
+};
+
+/**
+ * Deletes a course with its rates and conditions. Keeps a club's last course,
+ * and returns false then. A course that's already gone counts as deleted.
+ */
+export const deleteCourse = async (clubId: string, courseId: string) => {
+  const db = getDb();
+  const clubCourses = eq(courses.clubId, clubId);
+
+  const results = await db.batch([
+    lockClubForCourses(clubId),
+    db
+      .delete(courses)
+      .where(
+        and(
+          eq(courses.id, courseId),
+          clubCourses,
+          gt(db.$count(courses, clubCourses), 1)
+        )
+      ),
+    selectCourseIds(clubId),
+  ]);
+
+  return !results[2].some(({ id }) => id === courseId);
 };
 
 const LONGEST_CALL_HOURS = 4;

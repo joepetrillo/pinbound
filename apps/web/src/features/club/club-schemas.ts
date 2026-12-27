@@ -7,9 +7,11 @@ export const MAX_COURSES = 10;
 /** Per account. Keeps a script from filling the database. */
 export const MAX_CLUBS = 20;
 
+const SPACES = /\s+/gu;
+
 const nameSchema = z
   .string()
-  .trim()
+  .overwrite((name) => name.replaceAll(SPACES, " ").trim())
   .max(MAX_NAME_LENGTH, `Use at most ${MAX_NAME_LENGTH} characters.`);
 
 const isKnownTimezone = (timezone: string) => {
@@ -26,16 +28,22 @@ export const clubNameSchema = z.object({
 
 export const clubIdSchema = z.uuid();
 
-const courseCount = z.enum(["one", "several"], "Choose one to continue.");
-
-/** Starts as null, because neither answer is chosen for the club. */
-export const courseCountSchema = z.object({
-  courseCount: courseCount.nullable().pipe(courseCount),
+export const courseNameSchema = z.object({
+  name: nameSchema.min(1, "Enter this course’s name."),
 });
+
+/** Whether two names match, ignoring capitals and extra spaces. */
+export const isSameName = (first: string, second: string) => {
+  const [firstKey, secondKey] = [first, second].map((name) =>
+    name.replaceAll(SPACES, " ").trim().toLowerCase()
+  );
+
+  return firstKey === secondKey;
+};
 
 export const courseNamesSchema = z.object({
   courses: z
-    .array(z.object({ name: nameSchema.min(1, "Enter this course’s name.") }))
+    .array(courseNameSchema)
     .min(1)
     .max(MAX_COURSES)
     .superRefine((courses, context) => {
@@ -64,6 +72,22 @@ export const createClubSchema = z.object({
   timezone: z.string().refine(isKnownTimezone),
 });
 
+export const addCourseSchema = z.object({
+  ...courseNameSchema.shape,
+  clubId: clubIdSchema,
+});
+
+export const renameCourseSchema = z.object({
+  ...courseNameSchema.shape,
+  clubId: clubIdSchema,
+  courseId: z.uuid(),
+});
+
+export const deleteCourseSchema = z.object({
+  clubId: clubIdSchema,
+  courseId: z.uuid(),
+});
+
 export const renameClubSchema = z.object({
   ...clubNameSchema.shape,
   clubId: clubIdSchema,
@@ -81,7 +105,6 @@ export const updateClubTimezoneSchema = z.object({
 const CURLY_APOSTROPHES = /[‘’]/gu;
 const CURLY_QUOTES = /[“”]/gu;
 const DASHES = /[–—]/gu;
-const SPACES = /\s+/gu;
 
 const simplifyPunctuation = (name: string) =>
   name
@@ -114,11 +137,17 @@ export const deleteClubSchema = z.object({
 
 export type ClubNameValues = z.infer<typeof clubNameSchema>;
 
-export type CourseCount = z.infer<typeof courseCount>;
+export type CourseNameValues = z.infer<typeof courseNameSchema>;
 
 export type CourseNamesValues = z.infer<typeof courseNamesSchema>;
 
 export type CreateClubValues = z.infer<typeof createClubSchema>;
+
+export type AddCourseValues = z.infer<typeof addCourseSchema>;
+
+export type RenameCourseValues = z.infer<typeof renameCourseSchema>;
+
+export type DeleteCourseValues = z.infer<typeof deleteCourseSchema>;
 
 export type RenameClubValues = z.infer<typeof renameClubSchema>;
 

@@ -8,12 +8,21 @@ import { EditTimezoneDialog } from "./edit-timezone-dialog";
 import { RenameClubDialog } from "./rename-club-dialog";
 
 export const ClubDetails = async () => {
-  const { id, name, timezone } = await requireClub();
+  const { courses, id, name, timezone } = await requireClub();
+
+  const isCourseRenamed = courses.length === 1 && courses.at(0)?.name === name;
 
   return (
     <DataList>
       <DataListRow
-        action={<RenameClubDialog clubId={id} key={id} name={name} />}
+        action={
+          <RenameClubDialog
+            clubId={id}
+            isCourseRenamed={isCourseRenamed}
+            key={id}
+            name={name}
+          />
+        }
         label="Name"
       >
         {name}

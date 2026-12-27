@@ -3,11 +3,14 @@
 import { env } from "node:process";
 
 import {
+  addCourse as addCourseRecord,
   createClubForUser,
   deleteClub as deleteClubRecord,
+  deleteCourse as deleteCourseRecord,
   findClubsForUser,
   hasClub,
   renameClub as renameClubRecord,
+  renameCourse as renameCourseRecord,
   updateClubTimezone as updateClubTimezoneRecord,
 } from "@pinbound/db/queries/clubs";
 import { revalidatePath } from "next/cache";
@@ -22,17 +25,24 @@ import { CLUB_OWNER_COOKIE, SELECTED_CLUB_COOKIE } from "./club-cookies";
 import { findOwnClub } from "./club-queries";
 import {
   MAX_CLUBS,
+  MAX_COURSES,
+  addCourseSchema,
   clubIdSchema,
   createDeleteConfirmationSchema,
   createClubSchema,
   deleteClubSchema,
+  deleteCourseSchema,
   renameClubSchema,
+  renameCourseSchema,
   updateClubTimezoneSchema,
 } from "./club-schemas";
 import type {
+  AddCourseValues,
   CreateClubValues,
   DeleteClubValues,
+  DeleteCourseValues,
   RenameClubValues,
+  RenameCourseValues,
   UpdateClubTimezoneValues,
 } from "./club-schemas";
 
@@ -41,6 +51,14 @@ const SELECTED_CLUB_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 const DASHBOARD_LAYOUT_FOLDER = `/(dashboard)${DASHBOARD_PATH}`;
 
 const CLUB_GONE_ERROR = "This club no longer exists. Refresh the page.";
+
+const COURSE_ERRORS = {
+  "club-gone": CLUB_GONE_ERROR,
+  "course-gone": "This course no longer exists. Refresh the page.",
+  full: `You can have up to ${MAX_COURSES} courses.`,
+  "name-taken": "You already have a course with this name.",
+  saved: null,
+};
 
 const rememberSelectedClub = async (clubId: string) => {
   const cookieStore = await cookies();
@@ -149,6 +167,73 @@ export const updateClubTimezone = async (values: UpdateClubTimezoneValues) => {
   clearKeptDashboardPages();
 
   return { error: null };
+};
+
+/** Returns the message to show, or null once the club has the new course. */
+export const addCourse = async (values: AddCourseValues) => {
+  const parsed = addCourseSchema.safeParse(values);
+
+  if (!parsed.success) {
+    return { error: GENERIC_ERROR };
+  }
+
+  const club = await findOwnClub(parsed.data.clubId);
+
+  if (club === null) {
+    return { error: CLUB_GONE_ERROR };
+  }
+
+  const result = await addCourseRecord({
+    clubId: club.id,
+    maxCourses: MAX_COURSES,
+    name: parsed.data.name,
+  });
+
+  clearKeptDashboardPages();
+
+  return { error: COURSE_ERRORS[result] };
+};
+
+/** Returns the message to show, or null once the course has its new name. */
+export const renameCourse = async (values: RenameCourseValues) => {
+  const parsed = renameCourseSchema.safeParse(values);
+
+  if (!parsed.success) {
+    return { error: GENERIC_ERROR };
+  }
+
+  const { clubId, courseId, name } = parsed.data;
+  const club = await findOwnClub(clubId);
+
+  if (club === null) {
+    return { error: CLUB_GONE_ERROR };
+  }
+
+  const result = await renameCourseRecord({ courseId, name, clubId: club.id });
+  clearKeptDashboardPages();
+
+  return { error: COURSE_ERRORS[result] };
+};
+
+/** Returns the message to show, or null once the course is gone. */
+export const deleteCourse = async (values: DeleteCourseValues) => {
+  await requireLiveSession();
+  const parsed = deleteCourseSchema.safeParse(values);
+
+  if (!parsed.success) {
+    return { error: GENERIC_ERROR };
+  }
+
+  const club = await findOwnClub(parsed.data.clubId);
+
+  if (club === null) {
+    return { error: CLUB_GONE_ERROR };
+  }
+
+  const isDeleted = await deleteCourseRecord(club.id, parsed.data.courseId);
+  clearKeptDashboardPages();
+
+  return { error: isDeleted ? null : "A club needs at least one course." };
 };
 
 /**

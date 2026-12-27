@@ -35,13 +35,13 @@ export const ClubNameStep = ({
 
   return (
     <SetupStep
-      description="Callers hear it when Pinbound answers."
+      description="Callers hear this name. It can be a golf course or resort too."
       isCurrent={isCurrent}
       onSubmit={(event) => {
         void form.handleSubmit(onContinue)(event);
       }}
       ref={formRef}
-      title="What’s your golf club called?"
+      title="What’s your club called?"
       titleId={titleId}
     >
       <Controller
