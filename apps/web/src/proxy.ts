@@ -18,6 +18,7 @@ import {
 } from "@/features/user/user-routes";
 import { auth } from "@/lib/auth";
 import { addCookies } from "@/lib/response-cookies";
+import { isServerAction } from "@/lib/server-actions";
 
 export const config = {
   matcher: [
@@ -100,7 +101,9 @@ const requireClubSetup = async (
  * - `/` and `/auth/*` send signed-in visitors to the dashboard. Form posts pass
  *   through, so they still reach their server action.
  * - `/dashboard/*` sends signed-out visitors to sign-in, with `?next=` set to
- *   the page they asked for.
+ *   the page they asked for. Server actions pass through, because a page can't
+ *   follow a redirect sent in their place. Each one that needs an account calls
+ *   `requireUser` or `findOwnClub` first, which send people to sign-in.
  * - `/dashboard/*` also sends accounts without a club to setup, before the
  *   dashboard's outline shows. A cookie remembers who has a club, so later pages
  *   skip the database. `requireClub` still checks every dashboard read.
@@ -135,7 +138,16 @@ export const proxy = async (request: NextRequest) => {
       : response;
   }
 
-  if (isDashboard && new URL(location, request.url).pathname === SIGN_IN_PATH) {
+  const isSignedOut = new URL(location, request.url).pathname === SIGN_IN_PATH;
+
+  if (isSignedOut && isServerAction(request)) {
+    const actionResponse = NextResponse.next();
+    addCookies(actionResponse, response.headers.getSetCookie());
+
+    return actionResponse;
+  }
+
+  if (isDashboard && isSignedOut) {
     const signInPath = withNextPath(SIGN_IN_PATH, `${pathname}${search}`);
     response.headers.set(
       "location",
