@@ -318,14 +318,21 @@ export const signOut = async () => {
   redirect("/");
 };
 
-/** Sends the open page again with fresh data, unless nobody is signed in. */
+/**
+ * Sends the open page again with fresh data, unless nobody is signed in.
+ *
+ * Reads from the database first, so an outage fails here and the open page
+ * stays. During the refresh, it would replace the page with the error page.
+ */
 export const refreshPage = async () => {
   const user = await getCurrentUser();
-  const isSignedIn = user !== null;
 
-  if (isSignedIn) {
-    refresh();
+  if (user === null) {
+    return { isSignedIn: false };
   }
 
-  return { isSignedIn };
+  await hasClub(user.id);
+  refresh();
+
+  return { isSignedIn: true };
 };
