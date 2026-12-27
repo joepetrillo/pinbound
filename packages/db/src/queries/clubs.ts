@@ -3,7 +3,7 @@ import {
   createDefaultDailyStatus,
 } from "@pinbound/shared/types";
 import type { ClubContext } from "@pinbound/shared/types";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gt, notExists, sql } from "drizzle-orm";
 
 import { getDb } from "../client.ts";
 import { calls, clubMembers, clubs, courses } from "../schema.ts";
@@ -110,18 +110,24 @@ const GREETING_END = "! How can I help you today?";
 /**
  * Creates a club, its courses and the account's link to it, or nothing at all.
  * Fails if the club ID is taken, so sending the same club twice adds it once.
+ * Also fails past `maxClubs`: the lock makes an account's requests take turns,
+ * and the last statement divides by zero to undo the rest.
  */
 export const createClubForUser = async (input: {
   clubId: string;
   courseNames: string[];
+  maxClubs: number;
   name: string;
   timezone: string;
   userId: string;
 }) => {
-  const { clubId, courseNames, name, timezone, userId } = input;
+  const { clubId, courseNames, maxClubs, name, timezone, userId } = input;
   const db = getDb();
 
   await db.batch([
+    db.execute(
+      sql`select pg_advisory_xact_lock(hashtextextended(${userId}, 0))`
+    ),
     db.insert(clubs).values({
       name,
       timezone,
@@ -137,6 +143,9 @@ export const createClubForUser = async (input: {
         name: courseName,
         sortOrder: index,
       }))
+    ),
+    db.execute(
+      sql`select 1 / (case when count(*) > ${maxClubs} then 0 else 1 end) from ${clubMembers} where ${clubMembers.userId} = ${userId}`
     ),
   ]);
 };
@@ -181,37 +190,75 @@ export const renameClub = async (clubId: string, name: string) => {
   ]);
 };
 
+const LONGEST_CALL_HOURS = 4;
+
 /**
  * Also deletes the club's courses, FAQs, calls, callbacks and memberships, and
  * the copy of each call that LangGraph keeps under the call's ID. LangGraph's
  * tables don't exist until `checkpointer:setup` has run on the database.
+ *
+ * Returns false and deletes nothing during a call, which would keep saving its
+ * transcript. The locks hold off new calls and calls that are ending. A call
+ * that never ended, such as after a crash, stops counting after a few hours.
  */
 export const deleteClub = async (clubId: string) => {
   const db = getDb();
-  const deleteRecord = db.delete(clubs).where(eq(clubs.id, clubId));
 
   const { rows } = await db.execute<{ hasCheckpoints: boolean }>(
     sql`select to_regclass('public.checkpoints') is not null as "hasCheckpoints"`
   );
 
-  if (rows.at(0)?.hasCheckpoints !== true) {
-    await deleteRecord;
+  const isIdle = notExists(
+    db
+      .select({ id: calls.id })
+      .from(calls)
+      .where(
+        and(
+          eq(calls.clubId, clubId),
+          eq(calls.status, "active"),
+          gt(
+            calls.startedAt,
+            sql`now() - make_interval(hours => ${LONGEST_CALL_HOURS})`
+          )
+        )
+      )
+  );
 
-    return;
+  const lockClub = db
+    .select({ id: clubs.id })
+    .from(clubs)
+    .where(eq(clubs.id, clubId))
+    .for("update");
+
+  const lockCalls = db
+    .select({ id: calls.id })
+    .from(calls)
+    .where(eq(calls.clubId, clubId))
+    .for("update");
+
+  const deleteRecord = db
+    .delete(clubs)
+    .where(and(eq(clubs.id, clubId), isIdle))
+    .returning({ id: clubs.id });
+
+  if (rows.at(0)?.hasCheckpoints !== true) {
+    const results = await db.batch([lockClub, lockCalls, deleteRecord]);
+
+    return results[2].length > 0;
   }
 
-  const callIds = sql`(select id::text from ${calls} where ${calls.clubId} = ${clubId})`;
+  const isDeletedCall = sql`thread_id in (select id::text from ${calls} where ${calls.clubId} = ${clubId}) and ${isIdle}`;
 
-  await db.batch([
+  const results = await db.batch([
+    lockClub,
+    lockCalls,
     db.execute(
-      sql`delete from public.checkpoint_writes where thread_id in ${callIds}`
+      sql`delete from public.checkpoint_writes where ${isDeletedCall}`
     ),
-    db.execute(
-      sql`delete from public.checkpoint_blobs where thread_id in ${callIds}`
-    ),
-    db.execute(
-      sql`delete from public.checkpoints where thread_id in ${callIds}`
-    ),
+    db.execute(sql`delete from public.checkpoint_blobs where ${isDeletedCall}`),
+    db.execute(sql`delete from public.checkpoints where ${isDeletedCall}`),
     deleteRecord,
   ]);
+
+  return results[5].length > 0;
 };

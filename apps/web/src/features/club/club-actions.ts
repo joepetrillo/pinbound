@@ -18,7 +18,7 @@ import { DASHBOARD_PATH, SETUP_PATH } from "@/features/user/user-routes";
 import { GENERIC_ERROR } from "@/features/user/user-schemas";
 
 import { CLUB_OWNER_COOKIE, SELECTED_CLUB_COOKIE } from "./club-cookies";
-import { findOwnClub, getClubs } from "./club-queries";
+import { findOwnClub } from "./club-queries";
 import {
   MAX_CLUBS,
   clubIdSchema,
@@ -65,25 +65,24 @@ export const createClub = async (values: CreateClubValues) => {
   const { clubId, courses, name, timezone } = parsed.data;
   const courseNames = courses.map((course) => course.name);
 
-  const clubs = await getClubs();
-  const isRetry = clubs.some(({ id }) => id === clubId);
-
-  if (!isRetry && clubs.length >= MAX_CLUBS) {
-    return { error: `You can have up to ${MAX_CLUBS} clubs.` };
-  }
-
   try {
     await createClubForUser({
       clubId,
       courseNames,
       name,
       timezone,
+      maxClubs: MAX_CLUBS,
       userId: user.id,
     });
   } catch (error) {
-    const savedClubs = await findClubsForUser(user.id);
+    const clubs = await findClubsForUser(user.id);
+    const isSaved = clubs.some(({ id }) => id === clubId);
 
-    if (!savedClubs.some(({ id }) => id === clubId)) {
+    if (!isSaved && clubs.length >= MAX_CLUBS) {
+      return { error: `You can have up to ${MAX_CLUBS} clubs.` };
+    }
+
+    if (!isSaved) {
       throw error;
     }
   }
@@ -129,7 +128,7 @@ export const renameClub = async (values: RenameClubValues) => {
 
 /**
  * Opens the next club, or setup after the last one. Returns the message to show
- * if the typed name is wrong.
+ * if the typed name is wrong or the club is on a call.
  */
 export const deleteClub = async (values: DeleteClubValues) => {
   const user = await requireUser();
@@ -150,7 +149,10 @@ export const deleteClub = async (values: DeleteClubValues) => {
     return { error: "That doesn’t match the club’s name." };
   }
 
-  await deleteClubRecord(club.id);
+  if (!(await deleteClubRecord(club.id))) {
+    return { error: "This club is on a call. Try again when it ends." };
+  }
+
   clearKeptDashboardPages();
 
   if (await hasClub(user.id)) {
