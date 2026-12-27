@@ -6,7 +6,7 @@ import type { ClubContext } from "@pinbound/shared/types";
 import { and, eq, sql } from "drizzle-orm";
 
 import { getDb } from "../client.ts";
-import { clubMembers, clubs, courses } from "../schema.ts";
+import { calls, clubMembers, clubs, courses } from "../schema.ts";
 
 /** Everything the voice agent needs to answer a call for a club. */
 export const loadClubContextById = async (clubId: string) => {
@@ -181,7 +181,37 @@ export const renameClub = async (clubId: string, name: string) => {
   ]);
 };
 
-/** Also deletes the club's courses, FAQs, calls, callbacks and memberships. */
+/**
+ * Also deletes the club's courses, FAQs, calls, callbacks and memberships, and
+ * the copy of each call that LangGraph keeps under the call's ID. LangGraph's
+ * tables don't exist until `checkpointer:setup` has run on the database.
+ */
 export const deleteClub = async (clubId: string) => {
-  await getDb().delete(clubs).where(eq(clubs.id, clubId));
+  const db = getDb();
+  const deleteRecord = db.delete(clubs).where(eq(clubs.id, clubId));
+
+  const { rows } = await db.execute<{ hasCheckpoints: boolean }>(
+    sql`select to_regclass('public.checkpoints') is not null as "hasCheckpoints"`
+  );
+
+  if (rows.at(0)?.hasCheckpoints !== true) {
+    await deleteRecord;
+
+    return;
+  }
+
+  const callIds = sql`(select id::text from ${calls} where ${calls.clubId} = ${clubId})`;
+
+  await db.batch([
+    db.execute(
+      sql`delete from public.checkpoint_writes where thread_id in ${callIds}`
+    ),
+    db.execute(
+      sql`delete from public.checkpoint_blobs where thread_id in ${callIds}`
+    ),
+    db.execute(
+      sql`delete from public.checkpoints where thread_id in ${callIds}`
+    ),
+    deleteRecord,
+  ]);
 };

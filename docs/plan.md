@@ -99,7 +99,7 @@ The MVP is one demo club that a golfer can really call. The agent answers, trans
 - [ ] **7. Real calls.** A Twilio number, transfers to the shop, and the worker on the Neon `production` branch.
   - Handle failed and interrupted transfers with a spoken fallback, and block duplicate callback tickets.
   - Say at the start of every call that this is an AI assistant and the call is transcribed. Keep that line in code, so editing the greeting can't remove it. Some states restrict secret recording, so get legal advice before a real club's callers use it.
-  - Publish real privacy and terms pages. Decide how long to keep transcripts, and delete the matching LangGraph checkpoints and LangSmith traces too. Do the same when a club is deleted, which only removes our own tables today.
+  - Publish real privacy and terms pages. Decide how long to keep transcripts, and delete the matching LangGraph checkpoints and LangSmith traces too. Deleting a club already removes its checkpoints, but not its LangSmith traces.
   - Use a LiveKit plan with cold start prevention. On the free plan an idle worker can take [10 to 20 seconds](https://docs.livekit.io/deploy/admin/quotas-and-limits) to answer.
   - Give `production` its own database password, and run `checkpointer:setup` there.
   - Start the Twilio texting registration here. It needs the public privacy page and [proof of how callers agree to texts](https://www.twilio.com/docs/messaging/compliance/a2p-10dlc/quickstart), and review can take days or longer.

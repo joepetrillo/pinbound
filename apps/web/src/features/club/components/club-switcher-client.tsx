@@ -3,7 +3,7 @@
 import { Add01Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
-import { useOptimistic, useTransition } from "react";
+import { startTransition, useOptimistic, useState, useTransition } from "react";
 
 import {
   DropdownMenu,
@@ -30,6 +30,7 @@ export const ClubSwitcherClient = ({
   clubs,
   selectedId,
 }: ClubSwitcherClientProps) => {
+  const [isOpen, setIsOpen] = useState(false);
   const [isSwitching, startSwitch] = useTransition();
   const [shownId, setShownId] = useOptimistic(selectedId);
   const shownClub = clubs.find(({ id }) => id === shownId);
@@ -45,8 +46,14 @@ export const ClubSwitcherClient = ({
     });
   };
 
+  const closeWithPage = () => {
+    startTransition(() => {
+      setIsOpen(false);
+    });
+  };
+
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={setIsOpen} open={isOpen}>
       <DropdownMenuTrigger
         render={
           <SidebarMenuButton aria-busy={isSwitching} disabled={isSwitching} />
@@ -74,7 +81,10 @@ export const ClubSwitcherClient = ({
           </DropdownMenuRadioGroup>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href={CREATE_CLUB_PATH} />}>
+        <DropdownMenuItem
+          closeOnClick={false}
+          render={<Link href={CREATE_CLUB_PATH} onClick={closeWithPage} />}
+        >
           <HugeiconsIcon aria-hidden icon={Add01Icon} strokeWidth={2} />
           Create club
         </DropdownMenuItem>

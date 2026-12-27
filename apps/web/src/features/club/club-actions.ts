@@ -18,8 +18,9 @@ import { DASHBOARD_PATH, SETUP_PATH } from "@/features/user/user-routes";
 import { GENERIC_ERROR } from "@/features/user/user-schemas";
 
 import { CLUB_OWNER_COOKIE, SELECTED_CLUB_COOKIE } from "./club-cookies";
-import { findOwnClub } from "./club-queries";
+import { findOwnClub, getClubs } from "./club-queries";
 import {
+  MAX_CLUBS,
   clubIdSchema,
   createClubSchema,
   deleteClubSchema,
@@ -64,6 +65,13 @@ export const createClub = async (values: CreateClubValues) => {
   const { clubId, courses, name, timezone } = parsed.data;
   const courseNames = courses.map((course) => course.name);
 
+  const clubs = await getClubs();
+  const isRetry = clubs.some(({ id }) => id === clubId);
+
+  if (!isRetry && clubs.length >= MAX_CLUBS) {
+    return { error: `You can have up to ${MAX_CLUBS} clubs.` };
+  }
+
   try {
     await createClubForUser({
       clubId,
@@ -73,9 +81,9 @@ export const createClub = async (values: CreateClubValues) => {
       userId: user.id,
     });
   } catch (error) {
-    const clubs = await findClubsForUser(user.id);
+    const savedClubs = await findClubsForUser(user.id);
 
-    if (!clubs.some(({ id }) => id === clubId)) {
+    if (!savedClubs.some(({ id }) => id === clubId)) {
       throw error;
     }
   }

@@ -4,6 +4,9 @@ const MAX_NAME_LENGTH = 80;
 
 export const MAX_COURSES = 10;
 
+/** Per account. Keeps a script from filling the database. */
+export const MAX_CLUBS = 20;
+
 const nameSchema = z
   .string()
   .trim()
