@@ -216,7 +216,7 @@ const selectCourseIds = (clubId: string) =>
     .where(eq(courses.clubId, clubId));
 
 const hasCourseName = (name: string) =>
-  sql`lower(${courses.name}) = lower(${name})`;
+  sql`lower(regexp_replace(trim(${courses.name}), '[[:space:]]+', ' ', 'g')) = lower(${name})`;
 
 /**
  * Adds a course after the club's others. Adds nothing if the club is full or
