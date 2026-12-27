@@ -26,6 +26,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useRefreshOnReturn } from "@/hooks/use-refresh-on-return";
 
 const NAV_ITEMS = [
   { href: "/dashboard", icon: DashboardSquare01Icon, label: "Overview" },
@@ -59,6 +60,8 @@ export const DashboardSidebar = ({
   const { setOpenMobile } = useSidebar();
   const menuPathname = useRef(pathname);
   const [timesHidden, setTimesHidden] = useState(0);
+
+  useRefreshOnReturn();
 
   useLayoutEffect(() => {
     if (menuPathname.current !== pathname) {

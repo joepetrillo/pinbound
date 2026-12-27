@@ -14,7 +14,7 @@ import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { requireUser } from "@/features/user/user-queries";
+import { requireLiveSession, requireUser } from "@/features/user/user-queries";
 import { DASHBOARD_PATH, SETUP_PATH } from "@/features/user/user-routes";
 import { GENERIC_ERROR } from "@/features/user/user-schemas";
 
@@ -156,7 +156,7 @@ export const updateClubTimezone = async (values: UpdateClubTimezoneValues) => {
  * if the typed name is wrong or the club is on a call.
  */
 export const deleteClub = async (values: DeleteClubValues) => {
-  const user = await requireUser();
+  const user = await requireLiveSession();
   const parsed = deleteClubSchema.safeParse(values);
 
   if (!parsed.success) {
