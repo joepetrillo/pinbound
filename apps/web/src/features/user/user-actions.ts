@@ -4,12 +4,16 @@ import { env } from "node:process";
 
 import { findAccount } from "@pinbound/db/queries/accounts";
 import { hasClub } from "@pinbound/db/queries/clubs";
-import { countEmailCodeRequest } from "@pinbound/db/queries/email-codes";
+import {
+  countEmailCodeRequest,
+  uncountEmailCodeRequest,
+} from "@pinbound/db/queries/email-codes";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
 
+import { isCertainlyUnsent } from "./code-sends";
 import {
   RESET_EMAIL_COOKIE,
   VERIFY_EMAIL_COOKIE,
@@ -73,7 +77,7 @@ const forgetCodeEmail = async (cookie: CodeEmailCookie) => {
   cookieStore.delete({ name: cookie, path: "/auth" });
 };
 
-const isCodeAllowed = async (
+const getCodeRequest = async (
   email: string,
   purpose: "reset_password" | "verify_email"
 ) => {
@@ -81,11 +85,13 @@ const isCodeAllowed = async (
   const forwardedFor = headerStore.get("x-forwarded-for") ?? "unknown";
   const [ipAddress = forwardedFor] = forwardedFor.split(",");
 
-  return await countEmailCodeRequest({ email, ipAddress, purpose });
+  return { email, ipAddress, purpose };
 };
 
 const sendVerificationCode = async (email: string) => {
-  if (!(await isCodeAllowed(email, "verify_email"))) {
+  const request = await getCodeRequest(email, "verify_email");
+
+  if (!(await countEmailCodeRequest(request))) {
     return { error: TOO_MANY_CODES_ERROR };
   }
 
@@ -93,6 +99,10 @@ const sendVerificationCode = async (email: string) => {
     email,
     type: "email-verification",
   });
+
+  if (error !== null && isCertainlyUnsent(error)) {
+    await uncountEmailCodeRequest(request);
+  }
 
   return { error: error === null ? null : SEND_CODE_ERROR };
 };
@@ -171,7 +181,9 @@ export const forgotPassword = async (values: ForgotPasswordValues) => {
 
   const { email } = parsed.data;
 
-  if (!(await isCodeAllowed(email, "reset_password"))) {
+  const request = await getCodeRequest(email, "reset_password");
+
+  if (!(await countEmailCodeRequest(request))) {
     return { error: TOO_MANY_CODES_ERROR };
   }
 
@@ -181,6 +193,10 @@ export const forgotPassword = async (values: ForgotPasswordValues) => {
   });
 
   if (error !== null) {
+    if (isCertainlyUnsent(error)) {
+      await uncountEmailCodeRequest(request);
+    }
+
     return { error: SEND_CODE_ERROR };
   }
 
@@ -243,11 +259,17 @@ export const signUp = async (values: SignUpValues) => {
 
   const { email } = parsed.data;
 
-  if (!(await isCodeAllowed(email, "verify_email"))) {
+  const request = await getCodeRequest(email, "verify_email");
+
+  if (!(await countEmailCodeRequest(request))) {
     return { error: TOO_MANY_CODES_ERROR };
   }
 
-  const { data } = await auth.signUp.email(parsed.data);
+  const { data, error } = await auth.signUp.email(parsed.data);
+
+  if (error !== null && isCertainlyUnsent(error)) {
+    await uncountEmailCodeRequest(request);
+  }
 
   const account = data === null ? null : await findAccount(email);
 

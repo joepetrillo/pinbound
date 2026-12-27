@@ -94,7 +94,7 @@ flowchart LR
 
 Each Neon branch has its own users and Auth URL. Vercel production uses the Neon `production` branch. Local development and Vercel previews use `dev`. Neon Auth rejects sign-ins from sites it doesn't know, so add each new preview or production address to that branch's trusted domains. The Auth settings also decide whether new accounts must verify their email. The app works with that setting on or off. Turn on `revoke_sessions_on_password_reset` for each branch, so a new password signs out every other device. Turn off `send_verification_email_on_sign_in`, because the app sends that code itself to keep it inside the limit below.
 
-Each person can ask for five verification codes and five password reset codes an hour for an email address. [email-codes.ts](packages/db/src/queries/email-codes.ts) also caps the total for each email and each IP address.
+Each person can ask for five verification codes and five password reset codes an hour for an email address. [email-codes.ts](packages/db/src/queries/email-codes.ts) also caps the total for each email and each IP address. A request that Neon Auth rejects, or that never reaches it, doesn't count. A timeout or server error does, because the code may already have been sent.
 
 ## Clubs and courses
 

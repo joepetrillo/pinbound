@@ -78,3 +78,26 @@ export const countEmailCodeRequest = async ({
 
   return limits.every(({ max, rows }) => rows.every((row) => row.total <= max));
 };
+
+/**
+ * Takes back one counted request. Only use it when no code was sent, or the
+ * limit stops protecting the inbox.
+ */
+export const uncountEmailCodeRequest = async ({
+  email,
+  ipAddress,
+  purpose,
+}: EmailCodeRequest) => {
+  const { requestCount } = emailCodeRequests;
+
+  await getDb()
+    .update(emailCodeRequests)
+    .set({ requestCount: sql`greatest(${requestCount} - 1, 0)` })
+    .where(
+      and(
+        eq(emailCodeRequests.email, email.toLowerCase()),
+        eq(emailCodeRequests.purpose, purpose),
+        eq(emailCodeRequests.ipAddress, ipAddress)
+      )
+    );
+};
