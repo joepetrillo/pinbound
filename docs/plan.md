@@ -115,7 +115,7 @@ Stay on [Neon Auth](https://neon.com/docs/auth/overview) for accounts, passwords
 
 | Change | Why | When |
 | --- | --- | --- |
-| Send the code emails ourselves, through Neon's [`send.otp` webhook](https://neon.com/docs/auth/guides/webhooks) | Neon allows three codes a minute from each IP address, so someone could flood an inbox. Our server's IP address is also shared by everyone signing in. The webhook lets us limit codes for each email address, and use our own address and design | Before real customers sign up. Until then, keep sign-up for testing |
+| Send the code emails ourselves, through Neon's [`send.otp` webhook](https://neon.com/docs/auth/guides/webhooks) | Neon allowed three codes a minute when we repeated one email from one IP address, and more from several IP addresses, so someone could still flood an inbox. The webhook lets us limit codes for each email address, and use our own address and design | Before real customers sign up. Until then, keep sign-up for testing |
 | Finish Neon's [production checklist](https://neon.com/docs/auth/production-checklist): set the app name that emails show, and turn off localhost access | The defaults are meant for development | Before real customers sign up |
 | Keep the Auth settings in a script | They're set by hand on each Neon branch, so one can drift from another | When a setting next changes, or a new branch needs them |
 | Add two-step sign-in | Neon's [roadmap](https://neon.com/docs/auth/roadmap) says it's coming soon | When a club asks for it |
