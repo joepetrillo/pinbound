@@ -4,6 +4,7 @@ import { it } from "node:test";
 import {
   createClubSchema,
   createDeleteConfirmationSchema,
+  isSameName,
 } from "./club-schemas.ts";
 
 const createValues = (courseNames: string[]) => ({
@@ -34,6 +35,22 @@ void it("rejects the same course twice and unknown time zones", () => {
 
   assert.equal(createClubSchema.safeParse(repeated).success, false);
   assert.equal(createClubSchema.safeParse(lost).success, false);
+});
+
+void it("ignores extra spaces inside a name", () => {
+  const values = createClubSchema.parse(createValues(["The  Links"]));
+  const repeated = createValues(["The Links", "the  links"]);
+
+  assert.deepEqual(values.courses, [{ name: "The Links" }]);
+  assert.equal(createClubSchema.safeParse(repeated).success, false);
+});
+
+void it("spots a course named like its club", () => {
+  assert.equal(
+    isSameName("Two Pines Golf Club", "two pines  golf club "),
+    true
+  );
+  assert.equal(isSameName("Two Pines Golf Club", "Two Pines"), false);
 });
 
 void it("needs the club's name typed as shown to delete it", () => {

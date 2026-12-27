@@ -30,6 +30,11 @@ interface RenameClubProps {
   name: string;
 }
 
+interface RenameClubDialogProps extends RenameClubProps {
+  /** Renaming the club renames its only course too, if their names match. */
+  isCourseRenamed: boolean;
+}
+
 const RenameClubForm = ({
   clubId,
   name,
@@ -100,7 +105,11 @@ const RenameClubForm = ({
   );
 };
 
-export const RenameClubDialog = ({ clubId, name }: RenameClubProps) => {
+export const RenameClubDialog = ({
+  clubId,
+  isCourseRenamed,
+  name,
+}: RenameClubDialogProps) => {
   const { isOpen, key, setIsOpen } = usePageDialog();
 
   return (
@@ -113,6 +122,8 @@ export const RenameClubDialog = ({ clubId, name }: RenameClubProps) => {
           <DialogTitle>Rename club</DialogTitle>
           <DialogDescription>
             Callers hear the new name on their next call.
+            {isCourseRenamed &&
+              " Your course has the same name, so it changes too."}
           </DialogDescription>
         </DialogHeader>
         <RenameClubForm
