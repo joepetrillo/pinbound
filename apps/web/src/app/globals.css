@@ -38,6 +38,7 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -146,5 +147,25 @@
 @media (pointer: coarse) {
   [data-slot="input"] {
     font-size: 1rem;
+  }
+}
+
+/* With reduced motion, menus and drawers fade in place instead of moving. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="dropdown-menu-content"] {
+    --tw-enter-scale: 1;
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+    --tw-exit-scale: 1;
+  }
+
+  [data-slot="drawer-popup"]:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    transform: none;
+  }
+
+  [data-slot="sidebar-gap"],
+  [data-slot="sidebar-container"] {
+    transition: none;
   }
 }

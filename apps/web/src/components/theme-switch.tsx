@@ -27,7 +27,7 @@ const THEME_OPTIONS = [
 const TRACK_CLASS_NAME = "flex w-fit rounded-full bg-muted p-0.5";
 
 const OPTION_CLASS_NAME =
-  "flex h-7 w-9 cursor-default items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30 data-checked:bg-background data-checked:text-foreground data-checked:shadow-sm dark:data-checked:bg-input";
+  "flex h-7 w-9 cursor-default items-center justify-center rounded-full text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30 data-checked:bg-background data-checked:text-foreground data-checked:shadow-sm dark:data-checked:bg-input";
 
 const useThemeProps = () => {
   const { setTheme, theme } = useSyncExternalStore(

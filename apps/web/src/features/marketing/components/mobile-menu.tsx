@@ -63,7 +63,7 @@ export const MobileMenu = ({ children }: MobileMenuProps) => {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Popup
-          className="fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-background px-4 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none"
+          className="fixed inset-0 z-50 flex flex-col overflow-y-auto overscroll-contain bg-background px-4 transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:opacity-0 motion-reduce:transition-none"
           onClick={closeOnLinkClick}
         >
           <Dialog.Title className="sr-only">Menu</Dialog.Title>
@@ -83,7 +83,7 @@ export const MobileMenu = ({ children }: MobileMenuProps) => {
           <nav aria-label="Main" className="flex flex-1 flex-col py-10">
             {MARKETING_LINKS.map(({ href, label }) => (
               <Link
-                className="animate-in py-2 text-3xl font-medium duration-200 fade-in-0 fill-mode-both slide-in-from-bottom-1 active:text-muted-foreground nth-2:delay-35 nth-3:delay-70 nth-4:delay-105 motion-reduce:animate-none"
+                className="animate-in py-2 text-3xl font-medium duration-200 ease-out fade-in-0 fill-mode-both slide-in-from-bottom-1 active:text-muted-foreground nth-2:delay-35 nth-3:delay-70 nth-4:delay-105 motion-reduce:animate-none"
                 href={href}
                 key={href}
               >
