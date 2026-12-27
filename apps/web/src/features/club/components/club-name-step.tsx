@@ -7,6 +7,7 @@ import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { clubNameSchema } from "@/features/club/club-schemas";
 import type { ClubNameValues } from "@/features/club/club-schemas";
 import { signOut } from "@/features/user/user-actions";
@@ -71,6 +72,7 @@ export const ClubNameStep = ({
           type="button"
           variant="secondary"
         >
+          {isSigningOut && <Spinner data-icon="inline-start" />}
           Sign out
         </Button>
       </Field>
