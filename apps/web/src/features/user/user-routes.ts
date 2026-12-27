@@ -6,6 +6,7 @@ export const VERIFY_EMAIL_PATH = "/auth/verify-email";
 export const FORGOT_PASSWORD_PATH = "/auth/forgot-password";
 export const RESET_PASSWORD_PATH = "/auth/reset-password";
 export const SETUP_PATH = "/setup";
+export const CREATE_CLUB_PATH = "/setup/new";
 export const DASHBOARD_PATH = "/dashboard";
 
 const PLACEHOLDER_ORIGIN = "http://localhost";

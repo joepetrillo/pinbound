@@ -21,6 +21,8 @@ export const clubNameSchema = z.object({
   name: nameSchema.min(1, "Enter your club’s name."),
 });
 
+export const clubIdSchema = z.uuid();
+
 const courseCount = z.enum(["one", "several"], "Choose one to continue.");
 
 /** Starts as null, because neither answer is chosen for the club. */
@@ -54,9 +56,42 @@ export const courseNamesSchema = z.object({
 
 export const createClubSchema = z.object({
   ...clubNameSchema.shape,
+  clubId: clubIdSchema,
   ...courseNamesSchema.shape,
   timezone: z.string().refine(isKnownTimezone),
 });
+
+export const renameClubSchema = z.object({
+  ...clubNameSchema.shape,
+  clubId: clubIdSchema,
+});
+
+export const deleteClubSchema = z.object({
+  clubId: clubIdSchema,
+  confirmation: z.string(),
+});
+
+const CURLY_APOSTROPHES = /[‘’]/gu;
+const CURLY_QUOTES = /[“”]/gu;
+const DASHES = /[–—]/gu;
+const SPACES = /\s+/gu;
+
+const simplifyName = (name: string) =>
+  name
+    .normalize("NFKC")
+    .replaceAll(CURLY_APOSTROPHES, "'")
+    .replaceAll(CURLY_QUOTES, '"')
+    .replaceAll(DASHES, "-")
+    .replaceAll(SPACES, " ")
+    .trim()
+    .toLowerCase();
+
+/**
+ * Whether a typed name matches the club's. Ignores capitals, spacing and the
+ * curly quotes phones type, so nobody gets stuck on a name that looks right.
+ */
+export const isSameName = (typed: string, name: string) =>
+  simplifyName(typed) === simplifyName(name);
 
 export type ClubNameValues = z.infer<typeof clubNameSchema>;
 
@@ -65,3 +100,7 @@ export type CourseCount = z.infer<typeof courseCount>;
 export type CourseNamesValues = z.infer<typeof courseNamesSchema>;
 
 export type CreateClubValues = z.infer<typeof createClubSchema>;
+
+export type RenameClubValues = z.infer<typeof renameClubSchema>;
+
+export type DeleteClubValues = z.infer<typeof deleteClubSchema>;

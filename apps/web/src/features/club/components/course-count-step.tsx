@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useId } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 
@@ -38,6 +39,9 @@ export const CourseCountStep = ({
   onBack: () => void;
   onContinue: (courseCount: CourseCount) => void;
 }) => {
+  const titleId = useId();
+  const optionId = useId();
+
   const form = useForm<
     z.input<typeof courseCountSchema>,
     unknown,
@@ -58,7 +62,7 @@ export const CourseCountStep = ({
         })(event);
       }}
       title={`How many courses does ${clubName} have?`}
-      titleId="course-count-title"
+      titleId={titleId}
     >
       <Controller
         control={form.control}
@@ -67,7 +71,7 @@ export const CourseCountStep = ({
           <Field data-invalid={fieldState.invalid}>
             <RadioGroup
               aria-invalid={fieldState.invalid}
-              aria-labelledby="course-count-title"
+              aria-labelledby={titleId}
               name={field.name}
               onValueChange={(value) => {
                 field.onChange(value);
@@ -75,12 +79,12 @@ export const CourseCountStep = ({
               value={field.value}
             >
               {OPTIONS.map(({ label, value }) => (
-                <FieldLabel htmlFor={`course-count-${value}`} key={value}>
+                <FieldLabel htmlFor={`${optionId}-${value}`} key={value}>
                   <Field orientation="horizontal">
                     <FieldTitle>{label}</FieldTitle>
                     <RadioGroupItem
                       aria-invalid={fieldState.invalid}
-                      id={`course-count-${value}`}
+                      id={`${optionId}-${value}`}
                       value={value}
                     />
                   </Field>

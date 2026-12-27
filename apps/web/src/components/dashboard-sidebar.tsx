@@ -20,7 +20,6 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -40,7 +39,7 @@ const isActivePage = (pathname: string, href: string) =>
   href === "/dashboard" ? pathname === href : pathname.startsWith(href);
 
 interface DashboardSidebarProps {
-  clubName: ReactNode;
+  clubSwitcher: ReactNode;
   userMenu: ReactNode;
 }
 
@@ -53,7 +52,7 @@ interface DashboardSidebarProps {
  * removes them right away, so nobody comes back to a closing animation.
  */
 export const DashboardSidebar = ({
-  clubName,
+  clubSwitcher,
   userMenu,
 }: DashboardSidebarProps) => {
   const pathname = usePathname();
@@ -93,11 +92,11 @@ export const DashboardSidebar = ({
               <BrandMark />
             </SidebarMenuButton>
           </SidebarMenuItem>
+          <SidebarMenuItem>{clubSwitcher}</SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>{clubName}</SidebarGroupLabel>
           <SidebarGroupContent>
             <nav aria-label="Dashboard">
               <SidebarMenu>

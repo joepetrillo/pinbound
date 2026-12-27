@@ -1,9 +1,12 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getClub } from "@/features/club/club-queries";
-import { DASHBOARD_PATH } from "@/features/user/user-routes";
+import { SignOutButton } from "@/features/user/components/sign-out-button";
+import { DASHBOARD_PATH, SETUP_PATH } from "@/features/user/user-routes";
 
 import { CreateClubForm } from "./create-club-form";
 
@@ -14,7 +17,29 @@ export const CreateClub = async () => {
     redirect(DASHBOARD_PATH);
   }
 
-  return <CreateClubForm />;
+  return <CreateClubForm leaveButton={<SignOutButton />} />;
+};
+
+export const CreateAnotherClub = async () => {
+  const club = await getClub();
+
+  if (club === null) {
+    redirect(SETUP_PATH);
+  }
+
+  return (
+    <CreateClubForm
+      leaveButton={
+        <Button
+          nativeButton={false}
+          render={<Link href={DASHBOARD_PATH} />}
+          variant="secondary"
+        >
+          Cancel
+        </Button>
+      }
+    />
+  );
 };
 
 export const CreateClubSkeleton = () => (

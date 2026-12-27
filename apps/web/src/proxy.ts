@@ -5,6 +5,7 @@ import { hasClub } from "@pinbound/db/queries/clubs";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+import { CLUB_OWNER_COOKIE } from "@/features/club/club-cookies";
 import {
   DASHBOARD_PATH,
   SETUP_PATH,
@@ -48,8 +49,6 @@ const hasSession = async (request: NextRequest) => {
 
   return Boolean(data?.user);
 };
-
-const CLUB_OWNER_COOKIE = "pinbound_club_owner";
 
 const requireClubSetup = async (
   request: NextRequest,

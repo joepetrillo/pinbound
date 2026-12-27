@@ -104,7 +104,7 @@ A club is one pro shop with one or more courses. For example, a club with a Nort
 | --- | --- |
 | Name, phone numbers, hours, time zone, greeting, booking link, policies, FAQs, calls and callbacks | Name, rates and daily conditions |
 
-`club_members` links a Neon Auth user to a club. Each account has one club for now. The voice agent finds the club by the number dialed, then gets every course in its prompt and asks which one the caller means when the answer differs.
+`club_members` links a Neon Auth user to a club. An account can run several clubs, and a cookie remembers which one its dashboard shows. The voice agent finds the club by the number dialed, then gets every course in its prompt and asks which one the caller means when the answer differs.
 
 ## Database changes
 

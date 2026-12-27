@@ -5,9 +5,11 @@ import {
   Fragment,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   useTransition,
 } from "react";
+import type { ReactNode } from "react";
 
 import { createClub } from "@/features/club/club-actions";
 import type {
@@ -38,14 +40,18 @@ const goBack = () => {
  * Asks one question at a time. The step is in the URL, so the browser's back
  * button works. A step opened without the answers before it, such as after a
  * refresh, shows the first one and drops the step from the URL.
+ *
+ * The club's ID is made once and kept for another try, so a club that was saved
+ * before the connection dropped isn't added twice.
  */
-export const CreateClubForm = () => {
+export const CreateClubForm = ({ leaveButton }: { leaveButton: ReactNode }) => {
   const requestedStep = useSearchParams().get(STEP_PARAM);
   const [isPending, startTransition] = useTransition();
   const [visit, setVisit] = useState(0);
   const [clubName, setClubName] = useState("");
   const [courseCount, setCourseCount] = useState<CourseCount | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const clubId = useRef<string | null>(null);
 
   const isNamingCourses =
     requestedStep === COURSE_NAMES_STEP && courseCount === "several";
@@ -64,6 +70,7 @@ export const CreateClubForm = () => {
 
   useLayoutEffect(
     () => () => {
+      clubId.current = null;
       setVisit((current) => current + 1);
       setClubName("");
       setCourseCount(null);
@@ -76,11 +83,15 @@ export const CreateClubForm = () => {
     const { timeZone: timezone } = DATE_FORMAT.resolvedOptions();
     setError(null);
 
+    clubId.current ??= crypto.randomUUID();
+    const newClubId = clubId.current;
+
     startTransition(async () => {
       try {
         const result = await createClub({
           courses,
           timezone,
+          clubId: newClubId,
           name: clubName,
         });
 
@@ -113,7 +124,9 @@ export const CreateClubForm = () => {
           setClubName(name);
           openStep(COURSE_COUNT_STEP);
         }}
-      />
+      >
+        {leaveButton}
+      </ClubNameStep>
       <CourseCountStep
         clubName={clubName}
         error={error}

@@ -1,11 +1,9 @@
-import { randomUUID } from "node:crypto";
-
 import {
   DEFAULT_COURSE_HOURS,
   createDefaultDailyStatus,
 } from "@pinbound/shared/types";
 import type { ClubContext } from "@pinbound/shared/types";
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import { getDb } from "../client.ts";
 import { clubMembers, clubs, courses } from "../schema.ts";
@@ -73,14 +71,15 @@ export const loadDemoClubContext = async () => {
   return match === undefined ? null : await loadClubContextById(match.id);
 };
 
-/** The club this account runs, or null if it hasn't set one up. */
-export const findClubForUser = async (userId: string) => {
-  const membership = await getDb().query.clubMembers.findFirst({
+/** Every club this account runs, oldest first. */
+export const findClubsForUser = async (userId: string) => {
+  const memberships = await getDb().query.clubMembers.findMany({
     where: { userId },
     columns: {},
+    orderBy: { createdAt: "asc", clubId: "asc" },
     with: {
       club: {
-        columns: { id: true, name: true },
+        columns: { id: true, name: true, timezone: true },
         with: {
           courses: {
             columns: { id: true, name: true },
@@ -91,7 +90,7 @@ export const findClubForUser = async (userId: string) => {
     },
   });
 
-  return membership?.club ?? null;
+  return memberships.map(({ club }) => club);
 };
 
 /** A quick check for the proxy, which runs before a page loads. */
@@ -105,25 +104,28 @@ export const hasClub = async (userId: string) => {
   return rows.length > 0;
 };
 
+const GREETING_START = "Thanks for calling ";
+const GREETING_END = "! How can I help you today?";
+
 /**
  * Creates a club, its courses and the account's link to it, or nothing at all.
- * Fails if the account already has a club.
+ * Fails if the club ID is taken, so sending the same club twice adds it once.
  */
 export const createClubForUser = async (input: {
+  clubId: string;
   courseNames: string[];
   name: string;
   timezone: string;
   userId: string;
 }) => {
-  const { courseNames, name, timezone, userId } = input;
+  const { clubId, courseNames, name, timezone, userId } = input;
   const db = getDb();
-  const clubId = randomUUID();
 
   await db.batch([
     db.insert(clubs).values({
       name,
       timezone,
-      greeting: `Thanks for calling ${name}! How can I help you today?`,
+      greeting: `${GREETING_START}${name}${GREETING_END}`,
       hours: DEFAULT_COURSE_HOURS,
       id: clubId,
     }),
@@ -137,4 +139,49 @@ export const createClubForUser = async (input: {
       }))
     ),
   ]);
+};
+
+/**
+ * Renames a club, along with the places setup copied its name to: the greeting,
+ * unless it was rewritten, and the course of a club with only one.
+ */
+export const renameClub = async (clubId: string, name: string) => {
+  const db = getDb();
+  const clubCourses = eq(courses.clubId, clubId);
+
+  const currentName = db
+    .select({ name: clubs.name })
+    .from(clubs)
+    .where(eq(clubs.id, clubId));
+
+  await db.batch([
+    db
+      .update(courses)
+      .set({ name })
+      .where(
+        and(
+          clubCourses,
+          eq(courses.name, currentName),
+          eq(db.$count(courses, clubCourses), 1)
+        )
+      ),
+    db
+      .update(clubs)
+      .set({ greeting: `${GREETING_START}${name}${GREETING_END}` })
+      .where(
+        and(
+          eq(clubs.id, clubId),
+          eq(
+            clubs.greeting,
+            sql`${GREETING_START} || ${clubs.name} || ${GREETING_END}`
+          )
+        )
+      ),
+    db.update(clubs).set({ name }).where(eq(clubs.id, clubId)),
+  ]);
+};
+
+/** Also deletes the club's courses, FAQs, calls, callbacks and memberships. */
+export const deleteClub = async (clubId: string) => {
+  await getDb().delete(clubs).where(eq(clubs.id, clubId));
 };

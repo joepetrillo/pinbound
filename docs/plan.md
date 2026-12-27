@@ -68,12 +68,12 @@ Use Server Components for reads, server-side authorization for every club operat
 | --- | --- |
 | `/` and `/home` | Existing landing page. `/` sends signed-in staff to the dashboard and `/home` doesn't. Add a rate-limited three-minute Pinecrest call, condition controls, simulated SMS preview and post-call summary. |
 | `/auth/sign-in`, `/auth/sign-up`, `/auth/verify-email`, `/auth/forgot-password` and `/auth/reset-password` | Built |
-| `/setup` | Built. Names the club and its courses on first use |
+| `/setup` and `/setup/new` | Built. Names the club and its courses, on first use and for each club added later |
 | `/dashboard` | Status updates in a few seconds, call metrics and a staff test call |
 | `/dashboard/calls` and `/dashboard/calls/[callId]` | History, transcripts, latency, knowledge gaps and staff-reviewed FAQ suggestions |
 | `/dashboard/callbacks` | Open and resolved tickets |
-| `/dashboard/club` | Lists the courses. Add editing for the club's name, courses, hours, rates, policies and ordered FAQs |
-| `/dashboard/settings` | Telephone numbers and forwarding instructions |
+| `/dashboard/club` | Lists the courses. Add editing for the courses, hours, rates, policies and ordered FAQs |
+| `/dashboard/settings` | Renames or deletes the selected club. Add telephone numbers and forwarding instructions |
 
 ## 6. Path to the first MVP
 
@@ -91,8 +91,7 @@ The MVP is one demo club that a golfer can really call. The agent answers, trans
 - [ ] **4. Dashboard, reading.** Real calls, transcripts, callbacks and an overview.
   - Drop the unused `email_code_requests` table, the `courses` columns that moved to `clubs`, and `course_id` on FAQs, calls and callbacks.
 - [ ] **5. Dashboard, editing.** Daily conditions, hours, rates, policies and FAQs. Staff can also resolve callbacks.
-  - Let staff change anything they entered at setup: the club's name, and adding, renaming or removing courses. Let people change their own name too.
-  - Update the greeting when the club's name changes, because setup writes the name into it.
+  - Let staff add, rename or remove courses. Let people change their own name too.
   - Expire daily conditions at the end of the club's day. Today a frost delay stays until someone clears it.
   - Give each course its own controls, and let staff correct the default hours and time zone.
 - [ ] **6. Browser calls.** Staff test calls, and a public three-minute demo.
@@ -100,7 +99,7 @@ The MVP is one demo club that a golfer can really call. The agent answers, trans
 - [ ] **7. Real calls.** A Twilio number, transfers to the shop, and the worker on the Neon `production` branch.
   - Handle failed and interrupted transfers with a spoken fallback, and block duplicate callback tickets.
   - Say at the start of every call that this is an AI assistant and the call is transcribed. Keep that line in code, so editing the greeting can't remove it. Some states restrict secret recording, so get legal advice before a real club's callers use it.
-  - Publish real privacy and terms pages. Decide how long to keep transcripts, and delete the matching LangGraph checkpoints and LangSmith traces too.
+  - Publish real privacy and terms pages. Decide how long to keep transcripts, and delete the matching LangGraph checkpoints and LangSmith traces too. Do the same when a club is deleted, which only removes our own tables today.
   - Use a LiveKit plan with cold start prevention. On the free plan an idle worker can take [10 to 20 seconds](https://docs.livekit.io/deploy/admin/quotas-and-limits) to answer.
   - Give `production` its own database password, and run `checkpointer:setup` there.
   - Start the Twilio texting registration here. It needs the public privacy page and [proof of how callers agree to texts](https://www.twilio.com/docs/messaging/compliance/a2p-10dlc/quickstart), and review can take days or longer.
@@ -130,7 +129,6 @@ Other golf phone agents already book into live tee sheets, such as [CourseRev wi
 | --- | --- | --- |
 | Tee sheet booking | Tools pass through `policyGuard` before they run | Add tools and a connection per club. Start with one provider |
 | Team invites and roles | `club_members` already allows several accounts per club | Add a role column and invites |
-| One account, several clubs | Every dashboard read goes through `requireClub` | Change the key on `club_members` and add a club switcher |
 | Text or web chat | `packages/agent` has no LiveKit code | Add a channel and an app that calls the same graph |
 | Billing and buying numbers | The club owns its numbers and calls | Add a plan to `clubs` and count usage from `calls` |
 | Call recordings | Each call has its own row and room | Add LiveKit Egress, storage, and consent wording |

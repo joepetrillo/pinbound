@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useId } from "react";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,8 @@ export const CourseNamesStep = ({
   onBack: () => void;
   onContinue: (values: CourseNamesValues) => void;
 }) => {
+  const titleId = useId();
+
   const form = useForm<CourseNamesValues>({
     defaultValues: { courses: [{ name: "" }, { name: "" }] },
     resolver: zodResolver(courseNamesSchema),
@@ -47,7 +50,7 @@ export const CourseNamesStep = ({
         void form.handleSubmit(onContinue)(event);
       }}
       title="What are your courses called?"
-      titleId="course-names-title"
+      titleId={titleId}
     >
       {fields.map(({ id }, index) => (
         <Controller

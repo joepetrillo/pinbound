@@ -1,16 +1,58 @@
 "use server";
 
-import { createClubForUser, findClubForUser } from "@pinbound/db/queries/clubs";
+import { env } from "node:process";
+
+import {
+  createClubForUser,
+  deleteClub as deleteClubRecord,
+  findClubsForUser,
+  hasClub,
+  renameClub as renameClubRecord,
+} from "@pinbound/db/queries/clubs";
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { requireUser } from "@/features/user/user-queries";
-import { DASHBOARD_PATH } from "@/features/user/user-routes";
+import { DASHBOARD_PATH, SETUP_PATH } from "@/features/user/user-routes";
 import { GENERIC_ERROR } from "@/features/user/user-schemas";
 
-import { createClubSchema } from "./club-schemas";
-import type { CreateClubValues } from "./club-schemas";
+import { CLUB_OWNER_COOKIE, SELECTED_CLUB_COOKIE } from "./club-cookies";
+import { findOwnClub } from "./club-queries";
+import {
+  clubIdSchema,
+  createClubSchema,
+  deleteClubSchema,
+  isSameName,
+  renameClubSchema,
+} from "./club-schemas";
+import type {
+  CreateClubValues,
+  DeleteClubValues,
+  RenameClubValues,
+} from "./club-schemas";
 
-/** Opens the dashboard once the club exists, or returns the message to show. */
+const SELECTED_CLUB_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
+
+const CLUB_GONE_ERROR = "This club no longer exists. Refresh the page.";
+
+const rememberSelectedClub = async (clubId: string) => {
+  const cookieStore = await cookies();
+
+  cookieStore.set(SELECTED_CLUB_COOKIE, clubId, {
+    httpOnly: true,
+    maxAge: SELECTED_CLUB_MAX_AGE_SECONDS,
+    path: "/",
+    sameSite: "lax",
+    secure: env.NODE_ENV === "production",
+  });
+};
+
+const clearKeptDashboardPages = () => {
+  revalidatePath(DASHBOARD_PATH, "layout");
+};
+
+/** Opens the dashboard on the new club, or returns the message to show. */
 export const createClub = async (values: CreateClubValues) => {
   const user = await requireUser();
   const parsed = createClubSchema.safeParse(values);
@@ -19,23 +61,96 @@ export const createClub = async (values: CreateClubValues) => {
     return { error: GENERIC_ERROR };
   }
 
-  const { courses, name, timezone } = parsed.data;
+  const { clubId, courses, name, timezone } = parsed.data;
   const courseNames = courses.map((course) => course.name);
 
   try {
     await createClubForUser({
+      clubId,
       courseNames,
       name,
       timezone,
       userId: user.id,
     });
   } catch (error) {
-    const existingClub = await findClubForUser(user.id);
+    const clubs = await findClubsForUser(user.id);
 
-    if (existingClub === null) {
+    if (!clubs.some(({ id }) => id === clubId)) {
       throw error;
     }
   }
 
+  await rememberSelectedClub(clubId);
+  clearKeptDashboardPages();
+
   return redirect(DASHBOARD_PATH);
+};
+
+/** Does nothing but refresh the list if the club is gone. */
+export const selectClub = async (clubId: string) => {
+  await requireUser();
+  const parsed = clubIdSchema.safeParse(clubId);
+  const club = parsed.success ? await findOwnClub(parsed.data) : null;
+
+  if (club !== null) {
+    await rememberSelectedClub(club.id);
+  }
+
+  clearKeptDashboardPages();
+};
+
+/** Returns the message to show, or null once the club has its new name. */
+export const renameClub = async (values: RenameClubValues) => {
+  const parsed = renameClubSchema.safeParse(values);
+
+  if (!parsed.success) {
+    return { error: GENERIC_ERROR };
+  }
+
+  const club = await findOwnClub(parsed.data.clubId);
+
+  if (club === null) {
+    return { error: CLUB_GONE_ERROR };
+  }
+
+  await renameClubRecord(club.id, parsed.data.name);
+  clearKeptDashboardPages();
+
+  return { error: null };
+};
+
+/**
+ * Opens the next club, or setup after the last one. Returns the message to show
+ * if the typed name is wrong.
+ */
+export const deleteClub = async (values: DeleteClubValues) => {
+  const user = await requireUser();
+  const parsed = deleteClubSchema.safeParse(values);
+
+  if (!parsed.success) {
+    return { error: GENERIC_ERROR };
+  }
+
+  const { clubId, confirmation } = parsed.data;
+  const club = await findOwnClub(clubId);
+
+  if (club === null) {
+    return { error: CLUB_GONE_ERROR };
+  }
+
+  if (!isSameName(confirmation, club.name)) {
+    return { error: "That doesn’t match the club’s name." };
+  }
+
+  await deleteClubRecord(club.id);
+  clearKeptDashboardPages();
+
+  if (await hasClub(user.id)) {
+    return redirect(DASHBOARD_PATH);
+  }
+
+  const cookieStore = await cookies();
+  cookieStore.delete({ name: CLUB_OWNER_COOKIE, path: DASHBOARD_PATH });
+
+  return redirect(SETUP_PATH);
 };
