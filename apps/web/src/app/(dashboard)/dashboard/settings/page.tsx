@@ -33,7 +33,7 @@ export default function SettingsPage() {
           </Suspense>
         </CardContent>
       </Card>
-      <Card>
+      <Card variant="destructive">
         <CardHeader>
           <CardTitle>
             <h2>Danger zone</h2>
