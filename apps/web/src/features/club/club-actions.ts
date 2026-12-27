@@ -38,6 +38,8 @@ import type {
 
 const SELECTED_CLUB_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
+const DASHBOARD_LAYOUT_FOLDER = `/(dashboard)${DASHBOARD_PATH}`;
+
 const CLUB_GONE_ERROR = "This club no longer exists. Refresh the page.";
 
 const rememberSelectedClub = async (clubId: string) => {
@@ -53,7 +55,7 @@ const rememberSelectedClub = async (clubId: string) => {
 };
 
 const clearKeptDashboardPages = () => {
-  revalidatePath(DASHBOARD_PATH, "layout");
+  revalidatePath(DASHBOARD_LAYOUT_FOLDER, "layout");
 };
 
 /** Opens the dashboard on the new club, or returns the message to show. */
