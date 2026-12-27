@@ -8,7 +8,7 @@ export const BrandMark = () => (
 );
 
 export const Brand = ({ href }: { href: "/" | "/home" }) => (
-  <Link className="flex w-fit" href={href}>
+  <Link className="flex w-fit active:text-muted-foreground" href={href}>
     <BrandMark />
   </Link>
 );

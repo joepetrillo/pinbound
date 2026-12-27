@@ -125,5 +125,26 @@
   }
   html {
     @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a,
+  button,
+  label,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  /* Links inside text: a taller tap area that doesn't move the lines around
+     it, and a pressed state in place of the browser's gray flash. */
+  a:not([class]) {
+    @apply py-1.5 active:opacity-60;
+  }
+}
+
+/* Safari zooms the page in on smaller inputs. This covers tablets, where
+   shadcn's inputs switch to 14px. */
+@media (pointer: coarse) {
+  [data-slot="input"] {
+    font-size: 1rem;
   }
 }

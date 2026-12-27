@@ -5,8 +5,7 @@ import { useLayoutEffect } from "react";
 
 import { publishTheme } from "@/lib/theme-store";
 
-/** The page background from globals.css, as the hex values browsers expect. */
-const BROWSER_BAR_COLORS = { dark: "#0a0a0a", light: "#ffffff" };
+const PAGE_BACKGROUND_COLORS = { dark: "#0a0a0a", light: "#ffffff" };
 
 /**
  * Matches the phone browser's bar to the theme, and shares the theme with the
@@ -24,6 +23,6 @@ export const ThemeSync = () => {
   }, [setTheme, theme]);
 
   return (
-    <meta content={BROWSER_BAR_COLORS[resolvedTheme]} name="theme-color" />
+    <meta content={PAGE_BACKGROUND_COLORS[resolvedTheme]} name="theme-color" />
   );
 };
