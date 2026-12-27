@@ -92,9 +92,9 @@ flowchart LR
 
 [proxy.ts](apps/web/src/proxy.ts) makes these redirects before a page renders. It's a shortcut, not the security check. Dashboard reads and actions must also call `requireClub` from [club-queries.ts](apps/web/src/features/club/club-queries.ts), and load only rows with that club's ID.
 
-Each Neon branch has its own users and Auth URL. Vercel production uses the Neon `production` branch. Local development and Vercel previews use `dev`. Neon Auth rejects sign-ins from sites it doesn't know, so add each new preview or production address to that branch's trusted domains. The Auth settings also decide whether new accounts must verify their email. The app works with that setting on or off. Turn on `revoke_sessions_on_password_reset` for each branch, so a new password signs out every other device. Turn off `send_verification_email_on_sign_in`, because the app sends that code itself to keep it inside the limit below.
+Each Neon branch has its own users and Auth URL. Vercel production uses the Neon `production` branch. Local development and Vercel previews use `dev`. Neon Auth rejects sign-ins from sites it doesn't know, so add each new preview or production address to that branch's trusted domains. The Auth settings also decide whether new accounts must verify their email. The app works with that setting on or off. Turn on `revoke_sessions_on_password_reset` for each branch, so a new password signs out every other device. Turn off `send_verification_email_on_sign_in`, because the app sends that code itself.
 
-Each person can ask for five verification codes and five password reset codes an hour for an email address. [email-codes.ts](packages/db/src/queries/email-codes.ts) also caps the total for each email and each IP address. A request that Neon Auth rejects, or that never reaches it, doesn't count. A timeout or server error does, because the code may already have been sent.
+Neon Auth limits how often people can try. When tested in December 2026, it allowed five sign-ins and five sign-ups every 10 seconds, and three emailed codes a minute. Neon doesn't publish these numbers, so they can change. It counts them by IP address, and the app calls Neon from its server, so people who reach Neon through the same Vercel address share a limit.
 
 ## Clubs and courses
 

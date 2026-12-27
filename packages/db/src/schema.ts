@@ -92,7 +92,7 @@ export const emailCodePurpose = pgEnum("email_code_purpose", [
   "reset_password",
 ]);
 
-/** Recent code requests by email and requester. Old rows are deleted. */
+/** Unused, and dropped in the next migration with its purpose enum. */
 export const emailCodeRequests = pgTable(
   "email_code_requests",
   {
