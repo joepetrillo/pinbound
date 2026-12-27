@@ -9,8 +9,14 @@ import {
   Sun03Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { useTheme } from "@wrksz/themes/client";
 import type { ThemeSelection } from "@wrksz/themes/client";
+import { useSyncExternalStore } from "react";
+
+import {
+  getServerThemeState,
+  getThemeState,
+  subscribeToTheme,
+} from "@/lib/theme-store";
 
 const THEME_OPTIONS = [
   { icon: ComputerIcon, label: "System", value: "system" },
@@ -24,15 +30,19 @@ const OPTION_CLASS_NAME =
   "flex h-7 w-9 cursor-default items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/30 data-checked:bg-background data-checked:text-foreground data-checked:shadow-sm dark:data-checked:bg-input";
 
 const useThemeProps = () => {
-  const { setTheme, theme } = useTheme();
+  const { setTheme, theme } = useSyncExternalStore(
+    subscribeToTheme,
+    getThemeState,
+    getServerThemeState
+  );
 
   return {
     onValueChange: (value: ThemeSelection | null) => {
       if (value !== null) {
-        setTheme(value);
+        setTheme?.(value);
       }
     },
-    value: theme ?? null,
+    value: theme,
   };
 };
 

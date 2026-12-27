@@ -20,9 +20,11 @@ export const CreateClub = async () => {
 export const CreateClubSkeleton = () => (
   <CardContent aria-hidden>
     <div className="flex flex-col gap-6">
-      <Skeleton className="h-11 w-full" />
-      <Skeleton className="h-9 w-full" />
-      <Skeleton className="h-21 w-full" />
+      <Skeleton className="h-12.5 w-full" />
+      <div className="flex flex-col gap-7">
+        <Skeleton className="h-9 w-full" />
+        <Skeleton className="h-21 w-full" />
+      </div>
     </div>
   </CardContent>
 );

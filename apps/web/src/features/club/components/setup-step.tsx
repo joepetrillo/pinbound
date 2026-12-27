@@ -20,9 +20,10 @@ export const SetupStep = ({
   description,
   isCurrent,
   onSubmit,
+  ref,
   title,
   titleId,
-}: Pick<ComponentProps<"form">, "children" | "onSubmit"> & {
+}: Pick<ComponentProps<"form">, "children" | "onSubmit" | "ref"> & {
   description?: string;
   isCurrent: boolean;
   title: string;
@@ -46,6 +47,7 @@ export const SetupStep = ({
       method="post"
       noValidate
       onSubmit={onSubmit}
+      ref={ref}
     >
       <CardHeader>
         <CardTitle>

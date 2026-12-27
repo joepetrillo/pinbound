@@ -15,7 +15,9 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -63,19 +65,19 @@ export const UserMenuClient = ({ email, name }: UserMenuClientProps) => {
               <AvatarFallback>{initial}</AvatarFallback>
             </Avatar>
             <span className="grid min-w-0 flex-1">
-              <span className="truncate font-medium" title={displayName}>
-                {displayName}
-              </span>
-              <span
-                className="truncate text-xs text-muted-foreground"
-                title={email}
-              >
+              <span className="truncate font-medium">{displayName}</span>
+              <span className="truncate text-xs text-muted-foreground">
                 {isSigningOut ? "Signing out…" : email}
               </span>
             </span>
             <HugeiconsIcon aria-hidden icon={UnfoldMoreIcon} strokeWidth={2} />
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="wrap-anywhere">
+                {email}
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
             <DropdownMenuItem render={<Link href="/home" />}>
               <HugeiconsIcon aria-hidden icon={Home01Icon} strokeWidth={2} />
               Home

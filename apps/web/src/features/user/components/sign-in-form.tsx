@@ -24,6 +24,7 @@ import {
 } from "@/features/user/user-routes";
 import { GENERIC_ERROR, signInSchema } from "@/features/user/user-schemas";
 import type { SignInValues } from "@/features/user/user-schemas";
+import { useEarlyInput } from "@/hooks/use-early-input";
 
 import { FormActions, FormLink } from "./form-actions";
 
@@ -36,6 +37,8 @@ export const SignInForm = () => {
     defaultValues: { email: "", password: "" },
     resolver: zodResolver(signInSchema),
   });
+
+  const formRef = useEarlyInput(form);
 
   const { reset, setError } = form;
   const { root: rootError } = form.formState.errors;
@@ -78,6 +81,7 @@ export const SignInForm = () => {
       onSubmit={(event) => {
         void form.handleSubmit(handleValid)(event);
       }}
+      ref={formRef}
     >
       <FieldGroup>
         <Controller
