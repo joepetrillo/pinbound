@@ -1,5 +1,6 @@
 import "server-only";
 import { NEON_AUTH_SESSION_COOKIE_NAME } from "@neon/auth/server";
+import { cacheLife } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -10,6 +11,8 @@ import { SIGN_IN_PATH } from "./user-routes";
 /** Remember which address a code page is for. Neither proves who someone is. */
 export const VERIFY_EMAIL_COOKIE = "pinbound_pending_email";
 export const RESET_EMAIL_COOKIE = "pinbound_reset_email";
+
+const USER_STALE_SECONDS = 60 * 5;
 
 export type CodeEmailCookie =
   | typeof RESET_EMAIL_COOKIE
@@ -23,13 +26,14 @@ export const getCodeEmail = async (cookie: CodeEmailCookie) => {
 };
 
 /**
- * The signed-in user, or null. The result is cached in the browser only.
+ * The signed-in user, or null. Cached for a few minutes, in the browser only.
  *
  * Checks for the cookie first, so signed-out visits never call Neon Auth.
  * Throws if the check fails, so an outage is never cached as signed out.
  */
 export const getCurrentUser = async () => {
   "use cache: private";
+  cacheLife({ stale: USER_STALE_SECONDS });
 
   const cookieStore = await cookies();
 

@@ -1,8 +1,8 @@
 import "server-only";
 import { findClubsForUser } from "@pinbound/db/queries/clubs";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { connection } from "next/server";
 import { cache } from "react";
 
 import { requireUser } from "@/features/user/user-queries";
@@ -16,7 +16,7 @@ import { SELECTED_CLUB_COOKIE } from "./club-cookies";
  */
 export const getClubs = cache(async () => {
   const user = await requireUser();
-  await connection();
+  await io();
 
   return await findClubsForUser(user.id);
 });
