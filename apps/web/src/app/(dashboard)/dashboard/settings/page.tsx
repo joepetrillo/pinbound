@@ -44,7 +44,7 @@ export default function SettingsPage() {
             <DataListRow
               action={
                 <Suspense
-                  fallback={<Skeleton aria-hidden className="h-8 w-16" />}
+                  fallback={<Skeleton aria-hidden className="h-8 w-16.5" />}
                 >
                   <DeleteClub />
                 </Suspense>

@@ -110,8 +110,8 @@ export const DeleteClubDialog = ({ clubId, name }: DeleteClubProps) => {
       <AlertDialogTrigger render={<Button size="sm" variant="destructive" />}>
         Delete<span className="sr-only"> club</span>
       </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
+      <AlertDialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto data-[size=default]:max-w-[calc(100%-2rem)]">
+        <AlertDialogHeader className="place-items-start text-left">
           <AlertDialogTitle>Delete this club?</AlertDialogTitle>
           <AlertDialogDescription>
             This deletes its courses, calls and callbacks for everyone. You

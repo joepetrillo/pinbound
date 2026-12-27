@@ -1,20 +1,14 @@
 import { DataList, DataListRow } from "@/components/data-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requireClub } from "@/features/club/club-queries";
+import { formatTimezoneName } from "@/features/club/club-timezones";
 
 import { DeleteClubDialog } from "./delete-club-dialog";
+import { EditTimezoneDialog } from "./edit-timezone-dialog";
 import { RenameClubDialog } from "./rename-club-dialog";
 
-const formatTimezoneName = (timezone: string) =>
-  new Intl.DateTimeFormat("en-US", {
-    timeZone: timezone,
-    timeZoneName: "longGeneric",
-  })
-    .formatToParts()
-    .find(({ type }) => type === "timeZoneName")?.value ?? timezone;
-
 export const ClubDetails = async () => {
-  const { courses, id, name, timezone } = await requireClub();
+  const { id, name, timezone } = await requireClub();
 
   return (
     <DataList>
@@ -24,8 +18,10 @@ export const ClubDetails = async () => {
       >
         {name}
       </DataListRow>
-      <DataListRow label="Courses">{courses.length}</DataListRow>
-      <DataListRow label="Time zone">
+      <DataListRow
+        action={<EditTimezoneDialog clubId={id} key={id} timezone={timezone} />}
+        label="Time zone"
+      >
         {formatTimezoneName(timezone)}
       </DataListRow>
     </DataList>
@@ -34,9 +30,13 @@ export const ClubDetails = async () => {
 
 export const ClubDetailsSkeleton = () => (
   <DataList>
-    {["Name", "Courses", "Time zone"].map((label) => (
-      <DataListRow key={label} label={label}>
-        <Skeleton aria-hidden className="h-4 w-32" />
+    {["Name", "Time zone"].map((label) => (
+      <DataListRow
+        action={<Skeleton aria-hidden className="h-8 w-12.5" />}
+        key={label}
+        label={label}
+      >
+        <Skeleton aria-hidden className="my-0.5 h-4 w-32" />
       </DataListRow>
     ))}
   </DataList>

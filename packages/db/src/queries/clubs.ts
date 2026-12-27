@@ -190,6 +190,10 @@ export const renameClub = async (clubId: string, name: string) => {
   ]);
 };
 
+export const updateClubTimezone = async (clubId: string, timezone: string) => {
+  await getDb().update(clubs).set({ timezone }).where(eq(clubs.id, clubId));
+};
+
 const LONGEST_CALL_HOURS = 4;
 
 /**

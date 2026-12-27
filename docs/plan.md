@@ -73,7 +73,7 @@ Use Server Components for reads, server-side authorization for every club operat
 | `/dashboard/calls` and `/dashboard/calls/[callId]` | History, transcripts, latency, knowledge gaps and staff-reviewed FAQ suggestions |
 | `/dashboard/callbacks` | Open and resolved tickets |
 | `/dashboard/club` | Lists the courses. Add editing for the courses, hours, rates, policies and ordered FAQs |
-| `/dashboard/settings` | Renames or deletes the selected club. Add telephone numbers and forwarding instructions |
+| `/dashboard/settings` | Renames or deletes the selected club, or changes its time zone. Add telephone numbers and forwarding instructions |
 
 ## 6. Path to the first MVP
 
@@ -93,7 +93,7 @@ The MVP is one demo club that a golfer can really call. The agent answers, trans
 - [ ] **5. Dashboard, editing.** Daily conditions, hours, rates, policies and FAQs. Staff can also resolve callbacks.
   - Let staff add, rename or remove courses. Let people change their own name too.
   - Expire daily conditions at the end of the club's day. Today a frost delay stays until someone clears it.
-  - Give each course its own controls, and let staff correct the default hours and time zone.
+  - Give each course its own controls, and let staff correct the default hours.
 - [ ] **6. Browser calls.** Staff test calls, and a public three-minute demo.
   - Issue short-lived room tokens on the server, limit use per visitor, and keep demo tickets apart from real ones.
 - [ ] **7. Real calls.** A Twilio number, transfers to the shop, and the worker on the Neon `production` branch.

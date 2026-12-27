@@ -69,6 +69,15 @@ export const renameClubSchema = z.object({
   clubId: clubIdSchema,
 });
 
+export const clubTimezoneSchema = z.object({
+  timezone: z.string().refine(isKnownTimezone, "Choose a time zone."),
+});
+
+export const updateClubTimezoneSchema = z.object({
+  ...clubTimezoneSchema.shape,
+  clubId: clubIdSchema,
+});
+
 const CURLY_APOSTROPHES = /[‘’]/gu;
 const CURLY_QUOTES = /[“”]/gu;
 const DASHES = /[–—]/gu;
@@ -112,6 +121,10 @@ export type CourseNamesValues = z.infer<typeof courseNamesSchema>;
 export type CreateClubValues = z.infer<typeof createClubSchema>;
 
 export type RenameClubValues = z.infer<typeof renameClubSchema>;
+
+export type ClubTimezoneValues = z.infer<typeof clubTimezoneSchema>;
+
+export type UpdateClubTimezoneValues = z.infer<typeof updateClubTimezoneSchema>;
 
 export type DeleteConfirmationValues = z.infer<
   ReturnType<typeof createDeleteConfirmationSchema>

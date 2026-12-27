@@ -8,6 +8,7 @@ import {
   findClubsForUser,
   hasClub,
   renameClub as renameClubRecord,
+  updateClubTimezone as updateClubTimezoneRecord,
 } from "@pinbound/db/queries/clubs";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
@@ -26,11 +27,13 @@ import {
   createClubSchema,
   deleteClubSchema,
   renameClubSchema,
+  updateClubTimezoneSchema,
 } from "./club-schemas";
 import type {
   CreateClubValues,
   DeleteClubValues,
   RenameClubValues,
+  UpdateClubTimezoneValues,
 } from "./club-schemas";
 
 const SELECTED_CLUB_MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
@@ -121,6 +124,26 @@ export const renameClub = async (values: RenameClubValues) => {
   }
 
   await renameClubRecord(club.id, parsed.data.name);
+  clearKeptDashboardPages();
+
+  return { error: null };
+};
+
+/** Returns the message to show, or null once the club has its new time zone. */
+export const updateClubTimezone = async (values: UpdateClubTimezoneValues) => {
+  const parsed = updateClubTimezoneSchema.safeParse(values);
+
+  if (!parsed.success) {
+    return { error: GENERIC_ERROR };
+  }
+
+  const club = await findOwnClub(parsed.data.clubId);
+
+  if (club === null) {
+    return { error: CLUB_GONE_ERROR };
+  }
+
+  await updateClubTimezoneRecord(club.id, parsed.data.timezone);
   clearKeptDashboardPages();
 
   return { error: null };
