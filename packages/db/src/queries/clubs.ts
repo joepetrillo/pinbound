@@ -152,7 +152,8 @@ export const createClubForUser = async (input: {
 
 /**
  * Renames a club, along with the places setup copied its name to: the greeting,
- * unless it was rewritten, and the course of a club with only one.
+ * unless it was rewritten, and the course of a club with only one. The lock
+ * makes a second rename at the same moment wait and compare the new name.
  */
 export const renameClub = async (clubId: string, name: string) => {
   const db = getDb();
@@ -163,7 +164,14 @@ export const renameClub = async (clubId: string, name: string) => {
     .from(clubs)
     .where(eq(clubs.id, clubId));
 
+  const lockClub = db
+    .select({ id: clubs.id })
+    .from(clubs)
+    .where(eq(clubs.id, clubId))
+    .for("update");
+
   await db.batch([
+    lockClub,
     db
       .update(courses)
       .set({ name })
