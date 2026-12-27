@@ -21,6 +21,7 @@ import {
   resetPasswordSchema,
 } from "@/features/user/user-schemas";
 import type { ResetPasswordValues } from "@/features/user/user-schemas";
+import { useEarlyInput } from "@/hooks/use-early-input";
 
 import { FormActions } from "./form-actions";
 import { ResendCodeButton } from "./resend-code-button";
@@ -33,6 +34,8 @@ export const ResetPasswordForm = ({ email }: { email: string }) => {
     defaultValues: { code: "", password: "" },
     resolver: zodResolver(resetPasswordSchema),
   });
+
+  const formRef = useEarlyInput(form);
 
   const { clearErrors, reset, resetField, setError } = form;
   const { root: rootError } = form.formState.errors;
@@ -68,6 +71,7 @@ export const ResetPasswordForm = ({ email }: { email: string }) => {
       onSubmit={(event) => {
         void form.handleSubmit(handleValid)(event);
       }}
+      ref={formRef}
     >
       <FieldGroup>
         <Controller

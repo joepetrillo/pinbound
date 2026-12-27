@@ -4,6 +4,7 @@ import { ThemeProvider } from "@wrksz/themes/next";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 
+import { ThemeSync } from "@/components/theme-sync";
 import { cn } from "@/lib/utils";
 
 import "./globals.css";
@@ -39,16 +40,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={cn("antialiased", "overflow-y-scroll", allo.variable)}
     >
       <body>
-        <div className="isolate">
-          <ThemeProvider
-            enableSystem
-            storage="localStorage"
-            enableColorScheme
-            disableTransitionOnChange
-          >
-            {children}
-          </ThemeProvider>
-        </div>
+        <ThemeProvider
+          enableSystem
+          storage="localStorage"
+          enableColorScheme
+          disableTransitionOnChange
+        >
+          <ThemeSync />
+        </ThemeProvider>
+        <div className="isolate">{children}</div>
       </body>
     </html>
   );

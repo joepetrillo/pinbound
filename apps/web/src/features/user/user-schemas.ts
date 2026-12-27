@@ -4,6 +4,7 @@ const DIGITS_REGEX = /^\d+$/u;
 const WHITESPACE_REGEX = /\s/gu;
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 128;
+const MAX_NAME_LENGTH = 80;
 
 const CODE_LENGTH = 6;
 
@@ -33,7 +34,11 @@ export const signInSchema = z.object({
 
 export const signUpSchema = z.object({
   email: emailSchema,
-  name: z.string().trim().min(1, "Enter your name."),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Enter your name.")
+    .max(MAX_NAME_LENGTH, `Use at most ${MAX_NAME_LENGTH} characters.`),
   password: newPasswordSchema,
 });
 

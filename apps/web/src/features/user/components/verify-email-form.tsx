@@ -22,6 +22,7 @@ import {
 import { SIGN_IN_PATH } from "@/features/user/user-routes";
 import { GENERIC_ERROR, verifyEmailSchema } from "@/features/user/user-schemas";
 import type { VerifyEmailValues } from "@/features/user/user-schemas";
+import { useEarlyInput } from "@/hooks/use-early-input";
 
 import { FormActions, FormLink } from "./form-actions";
 import { ResendCodeButton } from "./resend-code-button";
@@ -34,6 +35,8 @@ export const VerifyEmailForm = () => {
     defaultValues: { code: "" },
     resolver: zodResolver(verifyEmailSchema),
   });
+
+  const formRef = useEarlyInput(form);
 
   const { reset, setError } = form;
   const { root: rootError } = form.formState.errors;
@@ -64,6 +67,7 @@ export const VerifyEmailForm = () => {
       onSubmit={(event) => {
         void form.handleSubmit(handleValid)(event);
       }}
+      ref={formRef}
     >
       <FieldGroup>
         <Controller

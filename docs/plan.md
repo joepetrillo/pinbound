@@ -89,7 +89,7 @@ The MVP is one demo club that a golfer can really call. The agent answers, trans
   - Stop unknown numbers from reaching the demo club by accident, and limit the length of every call. Only `web_demo` calls have a limit today.
   - Re-run the evaluations, then call it with noise, interruptions and a two-course club. Write down what fails.
 - [ ] **4. Dashboard, reading.** Real calls, transcripts, callbacks and an overview.
-  - Drop the unused `courses` columns that moved to `clubs`, and `course_id` on FAQs, calls and callbacks.
+  - Drop the unused `email_code_requests` table, the `courses` columns that moved to `clubs`, and `course_id` on FAQs, calls and callbacks.
 - [ ] **5. Dashboard, editing.** Daily conditions, hours, rates, policies and FAQs. Staff can also resolve callbacks.
   - Let staff change anything they entered at setup: the club's name, and adding, renaming or removing courses. Let people change their own name too.
   - Update the greeting when the club's name changes, because setup writes the name into it.
@@ -115,7 +115,7 @@ Stay on [Neon Auth](https://neon.com/docs/auth/overview) for accounts, passwords
 
 | Change | Why | When |
 | --- | --- | --- |
-| Send the code emails ourselves, through Neon's [`send.otp` webhook](https://neon.com/docs/auth/guides/webhooks) | The code limits only cover requests through this app. Neon's public sign-in address skips them, and only makes people wait a few seconds after several quick requests. The webhook also lets us use our own address and design | Before real customers sign up. Until then, keep sign-up for testing |
+| Send the code emails ourselves, through Neon's [`send.otp` webhook](https://neon.com/docs/auth/guides/webhooks) | Neon allowed three codes a minute when we repeated one email from one IP address, and more from several IP addresses, so someone could still flood an inbox. The webhook lets us limit codes for each email address, and use our own address and design | Before real customers sign up. Until then, keep sign-up for testing |
 | Finish Neon's [production checklist](https://neon.com/docs/auth/production-checklist): set the app name that emails show, and turn off localhost access | The defaults are meant for development | Before real customers sign up |
 | Keep the Auth settings in a script | They're set by hand on each Neon branch, so one can drift from another | When a setting next changes, or a new branch needs them |
 | Add two-step sign-in | Neon's [roadmap](https://neon.com/docs/auth/roadmap) says it's coming soon | When a club asks for it |

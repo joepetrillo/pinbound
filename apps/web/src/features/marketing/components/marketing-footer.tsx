@@ -26,7 +26,7 @@ export const MarketingFooter = () => (
             {links.map(({ href, label }) => (
               <li key={href}>
                 <Link
-                  className="inline-block py-1 hover:text-muted-foreground"
+                  className="inline-block py-1 hover:text-muted-foreground active:text-muted-foreground"
                   href={href}
                 >
                   {label}

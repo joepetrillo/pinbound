@@ -4,8 +4,7 @@ import { env } from "node:process";
 
 import { findAccount } from "@pinbound/db/queries/accounts";
 import { hasClub } from "@pinbound/db/queries/clubs";
-import { countEmailCodeRequest } from "@pinbound/db/queries/email-codes";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
@@ -45,9 +44,6 @@ const FIRST_SERVER_ERROR_STATUS = 500;
 
 const TOO_MANY_TRIES_ERROR = "Too many tries. Wait a minute, then try again.";
 
-const TOO_MANY_CODES_ERROR =
-  "You’ve asked for too many codes. Try again in an hour.";
-
 const WRONG_PASSWORD_ERROR = "Wrong email or password.";
 
 const ACCOUNT_EXISTS_ERROR =
@@ -73,28 +69,16 @@ const forgetCodeEmail = async (cookie: CodeEmailCookie) => {
   cookieStore.delete({ name: cookie, path: "/auth" });
 };
 
-const isCodeAllowed = async (
-  email: string,
-  purpose: "reset_password" | "verify_email"
-) => {
-  const headerStore = await headers();
-  const forwardedFor = headerStore.get("x-forwarded-for") ?? "unknown";
-  const [ipAddress = forwardedFor] = forwardedFor.split(",");
-
-  return await countEmailCodeRequest({ email, ipAddress, purpose });
-};
+const getSendCodeError = (status: number) =>
+  status === TOO_MANY_REQUESTS_STATUS ? TOO_MANY_TRIES_ERROR : SEND_CODE_ERROR;
 
 const sendVerificationCode = async (email: string) => {
-  if (!(await isCodeAllowed(email, "verify_email"))) {
-    return { error: TOO_MANY_CODES_ERROR };
-  }
-
   const { error } = await auth.emailOtp.sendVerificationOtp({
     email,
     type: "email-verification",
   });
 
-  return { error: error === null ? null : SEND_CODE_ERROR };
+  return { error: error === null ? null : getSendCodeError(error.status) };
 };
 
 const getCodeError = (status: number) => {
@@ -123,8 +107,8 @@ const getSignInError = ({
 
 /**
  * Returns the message to show, or null if the password was right. An unverified
- * account isn't signed in yet. It gets a new code instead, counted before it's
- * sent. Neon Auth's own email on sign-in must stay off, or it skips the limit.
+ * account isn't signed in yet. It gets a new code instead. Neon Auth's own email
+ * on sign-in must stay off, or people get two codes.
  */
 export const signIn = async (values: SignInValues) => {
   const parsed = signInSchema.safeParse(values);
@@ -171,17 +155,13 @@ export const forgotPassword = async (values: ForgotPasswordValues) => {
 
   const { email } = parsed.data;
 
-  if (!(await isCodeAllowed(email, "reset_password"))) {
-    return { error: TOO_MANY_CODES_ERROR };
-  }
-
   const { error } = await auth.emailOtp.sendVerificationOtp({
     email,
     type: "forget-password",
   });
 
   if (error !== null) {
-    return { error: SEND_CODE_ERROR };
+    return { error: getSendCodeError(error.status) };
   }
 
   await rememberCodeEmail(RESET_EMAIL_COOKIE, email);
@@ -243,11 +223,11 @@ export const signUp = async (values: SignUpValues) => {
 
   const { email } = parsed.data;
 
-  if (!(await isCodeAllowed(email, "verify_email"))) {
-    return { error: TOO_MANY_CODES_ERROR };
-  }
+  const { data, error } = await auth.signUp.email(parsed.data);
 
-  const { data } = await auth.signUp.email(parsed.data);
+  if (error?.status === TOO_MANY_REQUESTS_STATUS) {
+    return { error: TOO_MANY_TRIES_ERROR };
+  }
 
   const account = data === null ? null : await findAccount(email);
 

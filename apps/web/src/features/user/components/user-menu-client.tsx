@@ -15,7 +15,9 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -71,6 +73,11 @@ export const UserMenuClient = ({ email, name }: UserMenuClientProps) => {
             <HugeiconsIcon aria-hidden icon={UnfoldMoreIcon} strokeWidth={2} />
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="wrap-anywhere">
+                {email}
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
             <DropdownMenuItem render={<Link href="/home" />}>
               <HugeiconsIcon aria-hidden icon={Home01Icon} strokeWidth={2} />
               Home
