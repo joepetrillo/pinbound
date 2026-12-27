@@ -4,6 +4,7 @@ import { env } from "node:process";
 
 import { findAccount } from "@pinbound/db/queries/accounts";
 import { hasClub } from "@pinbound/db/queries/clubs";
+import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -13,6 +14,7 @@ import {
   RESET_EMAIL_COOKIE,
   VERIFY_EMAIL_COOKIE,
   getCodeEmail,
+  getCurrentUser,
 } from "./user-queries";
 import type { CodeEmailCookie } from "./user-queries";
 import {
@@ -314,4 +316,23 @@ export const signOut = async () => {
   }
 
   redirect("/");
+};
+
+/**
+ * Sends the open page again with fresh data, unless nobody is signed in.
+ *
+ * Reads from the database first, so an outage fails here and the open page
+ * stays. During the refresh, it would replace the page with the error page.
+ */
+export const refreshPage = async () => {
+  const user = await getCurrentUser();
+
+  if (user === null) {
+    return { isSignedIn: false };
+  }
+
+  await hasClub(user.id);
+  refresh();
+
+  return { isSignedIn: true };
 };

@@ -136,6 +136,12 @@ Most formatting and common issues are automatically fixed by Oxlint + Oxfmt. Run
 - Add skeletons only where content waits on data, and match the size of what replaces them. Static pages and forms don't need one.
 - Check navigation on a phone and on desktop, with a slow connection, and with the browser's back button.
 
+### Server actions
+
+- Check who is signed in inside the action, before it touches the database. The proxy doesn't protect actions. Use `requireUser`, or `findOwnClub` for a club.
+- Start risky actions with `requireLiveSession` instead of `requireUser`. It asks Neon Auth directly, because a session ended on another device otherwise keeps working for up to 5 minutes. Risky means it can't be undone, spends money, or changes who has access, such as deleting a club.
+- Use `requireUser` everywhere else, because `requireLiveSession` makes a network call every time.
+
 ### Look and copy
 
 - Design for phones first.
