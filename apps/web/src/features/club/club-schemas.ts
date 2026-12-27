@@ -69,32 +69,39 @@ export const renameClubSchema = z.object({
   clubId: clubIdSchema,
 });
 
-export const deleteClubSchema = z.object({
-  clubId: clubIdSchema,
-  confirmation: z.string(),
-});
-
 const CURLY_APOSTROPHES = /[‘’]/gu;
 const CURLY_QUOTES = /[“”]/gu;
 const DASHES = /[–—]/gu;
 const SPACES = /\s+/gu;
 
-const simplifyName = (name: string) =>
+const simplifyPunctuation = (name: string) =>
   name
-    .normalize("NFKC")
+    .normalize("NFC")
     .replaceAll(CURLY_APOSTROPHES, "'")
     .replaceAll(CURLY_QUOTES, '"')
     .replaceAll(DASHES, "-")
     .replaceAll(SPACES, " ")
-    .trim()
-    .toLowerCase();
+    .trim();
 
 /**
- * Whether a typed name matches the club's. Ignores capitals, spacing and the
- * curly quotes phones type, so nobody gets stuck on a name that looks right.
+ * The club's name has to be typed as shown, capitals included. Curly and
+ * straight quotes count as the same, because phones and computers type
+ * different ones, and so do long and short dashes.
  */
-export const isSameName = (typed: string, name: string) =>
-  simplifyName(typed) === simplifyName(name);
+export const createDeleteConfirmationSchema = (name: string) =>
+  z.object({
+    confirmation: z
+      .string()
+      .refine(
+        (typed) => simplifyPunctuation(typed) === simplifyPunctuation(name),
+        "Type the name exactly as shown, including capitals."
+      ),
+  });
+
+export const deleteClubSchema = z.object({
+  clubId: clubIdSchema,
+  confirmation: z.string(),
+});
 
 export type ClubNameValues = z.infer<typeof clubNameSchema>;
 
@@ -105,5 +112,9 @@ export type CourseNamesValues = z.infer<typeof courseNamesSchema>;
 export type CreateClubValues = z.infer<typeof createClubSchema>;
 
 export type RenameClubValues = z.infer<typeof renameClubSchema>;
+
+export type DeleteConfirmationValues = z.infer<
+  ReturnType<typeof createDeleteConfirmationSchema>
+>;
 
 export type DeleteClubValues = z.infer<typeof deleteClubSchema>;

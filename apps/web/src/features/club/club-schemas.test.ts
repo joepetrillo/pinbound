@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 
-import { createClubSchema, isSameName } from "./club-schemas.ts";
+import {
+  createClubSchema,
+  createDeleteConfirmationSchema,
+} from "./club-schemas.ts";
 
 const createValues = (courseNames: string[]) => ({
   courses: courseNames.map((name) => ({ name })),
@@ -33,8 +36,15 @@ void it("rejects the same course twice and unknown time zones", () => {
   assert.equal(createClubSchema.safeParse(lost).success, false);
 });
 
-void it("matches a club name however a phone types it", () => {
-  assert.equal(isSameName(" st. andrew's  links ", "St. Andrew’s Links"), true);
-  assert.equal(isSameName("St. Andrews", "St. Andrew’s Links"), false);
-  assert.equal(isSameName("", "St. Andrew’s Links"), false);
+void it("needs the club's name typed as shown to delete it", () => {
+  const schema = createDeleteConfirmationSchema("St. Andrew’s Links");
+
+  const isConfirmed = (confirmation: string) =>
+    schema.safeParse({ confirmation }).success;
+
+  assert.equal(isConfirmed("St. Andrew’s Links"), true);
+  assert.equal(isConfirmed("St. Andrew's Links "), true);
+  assert.equal(isConfirmed("st. andrew’s links"), false);
+  assert.equal(isConfirmed("St. Andrews Links"), false);
+  assert.equal(isConfirmed(""), false);
 });

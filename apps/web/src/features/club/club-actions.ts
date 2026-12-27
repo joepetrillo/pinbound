@@ -22,9 +22,9 @@ import { findOwnClub } from "./club-queries";
 import {
   MAX_CLUBS,
   clubIdSchema,
+  createDeleteConfirmationSchema,
   createClubSchema,
   deleteClubSchema,
-  isSameName,
   renameClubSchema,
 } from "./club-schemas";
 import type {
@@ -145,7 +145,11 @@ export const deleteClub = async (values: DeleteClubValues) => {
     return { error: CLUB_GONE_ERROR };
   }
 
-  if (!isSameName(confirmation, club.name)) {
+  const isConfirmed = createDeleteConfirmationSchema(club.name).safeParse({
+    confirmation,
+  }).success;
+
+  if (!isConfirmed) {
     return { error: "That doesn’t match the club’s name." };
   }
 

@@ -1,8 +1,9 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { unstable_rethrow as rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
-import type { SyntheticEvent } from "react";
+import { Controller, useForm } from "react-hook-form";
 
 import {
   AlertDialog,
@@ -19,7 +20,8 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { deleteClub } from "@/features/club/club-actions";
-import { isSameName } from "@/features/club/club-schemas";
+import { createDeleteConfirmationSchema } from "@/features/club/club-schemas";
+import type { DeleteConfirmationValues } from "@/features/club/club-schemas";
 import { GENERIC_ERROR } from "@/features/user/user-schemas";
 import { usePageDialog } from "@/hooks/use-page-dialog";
 
@@ -30,11 +32,14 @@ interface DeleteClubProps {
 
 const DeleteClubForm = ({ clubId, name }: DeleteClubProps) => {
   const [isPending, startTransition] = useTransition();
-  const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (event: SyntheticEvent) => {
-    event.preventDefault();
+  const form = useForm<DeleteConfirmationValues>({
+    defaultValues: { confirmation: "" },
+    resolver: zodResolver(createDeleteConfirmationSchema(name)),
+  });
+
+  const submit = ({ confirmation }: DeleteConfirmationValues) => {
     setError(null);
 
     startTransition(async () => {
@@ -50,31 +55,42 @@ const DeleteClubForm = ({ clubId, name }: DeleteClubProps) => {
   };
 
   return (
-    <form className="flex flex-col gap-6" noValidate onSubmit={handleSubmit}>
-      <Field data-invalid={error !== null}>
-        <FieldLabel className="block" htmlFor="delete-club">
-          Type <strong className="wrap-anywhere">{name}</strong> to confirm
-        </FieldLabel>
-        <Input
-          autoCapitalize="off"
-          autoComplete="off"
-          autoCorrect="off"
-          id="delete-club"
-          onChange={(event) => {
-            setConfirmation(event.target.value);
-          }}
-          spellCheck={false}
-          value={confirmation}
-        />
-        {error !== null && <FieldError>{error}</FieldError>}
-      </Field>
+    <form
+      className="flex flex-col gap-6"
+      noValidate
+      onSubmit={(event) => {
+        void form.handleSubmit(submit)(event);
+      }}
+    >
+      <Controller
+        control={form.control}
+        name="confirmation"
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel className="block" htmlFor="delete-club">
+              Type <strong className="wrap-anywhere">{name}</strong> to confirm
+            </FieldLabel>
+            <Input
+              {...field}
+              aria-invalid={fieldState.invalid}
+              autoCapitalize="words"
+              autoComplete="off"
+              autoCorrect="off"
+              id="delete-club"
+              spellCheck={false}
+            />
+            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+          </Field>
+        )}
+      />
+      {error !== null && <FieldError>{error}</FieldError>}
       <AlertDialogFooter>
         <AlertDialogCancel disabled={isPending} variant="secondary">
           Cancel
         </AlertDialogCancel>
         <Button
           aria-busy={isPending}
-          disabled={isPending || !isSameName(confirmation, name)}
+          disabled={isPending}
           type="submit"
           variant="destructive"
         >
