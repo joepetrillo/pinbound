@@ -69,14 +69,13 @@ export const clubs = pgTable(
 );
 
 /**
- * Which account runs which club. An account has one club for now, so `userId`
- * is the key. It's a Neon Auth user ID, with no foreign key because Neon owns
- * that table.
+ * Which accounts run which clubs. `userId` is a Neon Auth user ID, with no
+ * foreign key because Neon owns that table.
  */
 export const clubMembers = pgTable(
   "club_members",
   {
-    userId: uuid("user_id").primaryKey(),
+    userId: uuid("user_id").notNull(),
     clubId: uuid("club_id")
       .notNull()
       .references(() => clubs.id, { onDelete: "cascade" }),
@@ -84,7 +83,10 @@ export const clubMembers = pgTable(
       .defaultNow()
       .notNull(),
   },
-  (table) => [index("club_members_club_id_idx").on(table.clubId)]
+  (table) => [
+    primaryKey({ columns: [table.userId, table.clubId] }),
+    index("club_members_club_id_idx").on(table.clubId),
+  ]
 );
 
 export const emailCodePurpose = pgEnum("email_code_purpose", [

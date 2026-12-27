@@ -142,17 +142,20 @@
   }
 }
 
-/* Safari zooms the page in on smaller inputs. This covers tablets, where
-   shadcn's inputs switch to 14px. */
+/* Safari zooms the page in on smaller fields. This covers selects, and inputs
+   on tablets, where shadcn's switch to 14px. */
 @media (pointer: coarse) {
-  [data-slot="input"] {
+  [data-slot="input"],
+  [data-slot="native-select"] {
     font-size: 1rem;
   }
 }
 
-/* With reduced motion, menus and drawers fade in place instead of moving. */
+/* With reduced motion, menus, dialogs and drawers fade in place instead of moving. */
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="dropdown-menu-content"] {
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"] {
     --tw-enter-scale: 1;
     --tw-enter-translate-x: 0;
     --tw-enter-translate-y: 0;

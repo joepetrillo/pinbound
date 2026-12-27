@@ -1,0 +1,31 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2105ac9a-23cd-40d8-8919-4ff980e908c6",
+  "prevIds": ["a65ae1e7-184a-4cfb-abca-02eeef8d6b40"],
+  "footprints": [
+    {
+      "statementType": "alter_pk",
+      "statementTarget": ["table", "public", "club_members"],
+      "writes": ["s|pk|public.club_members"],
+      "reads": [
+        "n|tbl|public.club_members",
+        "n|sch|public",
+        "n|col|public.club_members.user_id",
+        "n|col|public.club_members.club_id"
+      ],
+      "sharedWrites": ["e|uniqueness|public.club_members.user_id"],
+      "sqlHash": "10bbaca366e0b490"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"club_members\",\"club_members_pkey\"]",
+      "set": {
+        "columns": ["user_id", "club_id"]
+      }
+    }
+  ]
+}

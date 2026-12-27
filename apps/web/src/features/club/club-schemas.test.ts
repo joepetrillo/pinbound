@@ -1,10 +1,14 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
 
-import { createClubSchema } from "./club-schemas.ts";
+import {
+  createClubSchema,
+  createDeleteConfirmationSchema,
+} from "./club-schemas.ts";
 
 const createValues = (courseNames: string[]) => ({
   courses: courseNames.map((name) => ({ name })),
+  clubId: "7d9f0a54-6c1e-4d0b-9f3a-2b8c5e1d4a60",
   name: "Two Pines Golf Club",
   timezone: "America/New_York",
 });
@@ -30,4 +34,17 @@ void it("rejects the same course twice and unknown time zones", () => {
 
   assert.equal(createClubSchema.safeParse(repeated).success, false);
   assert.equal(createClubSchema.safeParse(lost).success, false);
+});
+
+void it("needs the club's name typed as shown to delete it", () => {
+  const schema = createDeleteConfirmationSchema("St. Andrew’s Links");
+
+  const isConfirmed = (confirmation: string) =>
+    schema.safeParse({ confirmation }).success;
+
+  assert.equal(isConfirmed("St. Andrew’s Links"), true);
+  assert.equal(isConfirmed("St. Andrew's Links "), true);
+  assert.equal(isConfirmed("st. andrew’s links"), false);
+  assert.equal(isConfirmed("St. Andrews Links"), false);
+  assert.equal(isConfirmed(""), false);
 });
